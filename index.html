@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>André Chiarinelli — SST</title>
+<style>
+:root{
+  --v:#1B6B3A;--v2:#2E8B57;--vbg:#E8F5EE;
+  --a:#E8900A;--abg:#FEF3E2;
+  --r:#C0392B;--rbg:#FDEDED;
+  --az:#1A6FA8;--azbg:#E8F2FB;
+  --bg:#EEF2EF;--surf:#FFFFFF;--surf2:#F6F9F7;
+  --c1:#1A1A1A;--c2:#5A5A5A;--c3:#E0E0E0;
+  --raio:13px;--sh:0 2px 12px rgba(0,0,0,.07);
+  --hdr:58px;--nav:52px;
+}
+[data-tema="escuro"]{
+  --bg:#111714;--surf:#1E2620;--surf2:#242D26;
+  --c1:#E8F0EA;--c2:#8FA898;--c3:#2C3A30;
+  --vbg:#0D2118;--abg:#271600;--rbg:#280A0A;--azbg:#091B2B;
+  --sh:0 2px 14px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--c1);font-size:15px;min-height:100vh;transition:background .25s,color .25s}
+
+/* ── LAYOUT ── */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.hdr{background:var(--v);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:300;box-shadow:0 2px 8px rgba(0,0,0,.25);min-height:var(--hdr)}
+.hdr-n{font-size:14px;font-weight:700}.hdr-c{font-size:10px;opacity:.78;margin-top:1px}
+.hdr-r{text-align:right}.hdr-d{font-size:10px;opacity:.78}.hdr-t{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.nav{background:var(--surf);border-bottom:2px solid var(--c3);display:flex;overflow-x:auto;scrollbar-width:none;position:sticky;top:var(--hdr);z-index:200;min-height:var(--nav)}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex:1;min-width:64px;padding:7px 4px;background:none;border:none;border-bottom:3px solid transparent;font-size:10px;font-weight:700;color:var(--c2);cursor:pointer;text-align:center;white-space:nowrap;font-family:inherit}
+.nb span{display:block;font-size:16px;margin-bottom:1px}
+.nb.on{color:var(--v);border-bottom-color:var(--v)}
+.main{flex:1}
+.tela{display:none;padding:13px 13px 90px}.tela.on{display:block}
+
+/* PC sidebar */
+@media(min-width:860px){
+  :root{--hdr:52px;--nav:100%}
+  .app{flex-direction:row}
+  .hdr{position:fixed;top:0;left:0;right:0;z-index:300;height:var(--hdr)}
+  .nav{position:fixed;top:var(--hdr);left:0;width:176px;height:calc(100vh - var(--hdr));flex-direction:column;overflow-y:auto;overflow-x:hidden;border-bottom:none;border-right:2px solid var(--c3);min-height:unset}
+  .nb{flex:none;width:100%;padding:13px 15px;text-align:left;display:flex;align-items:center;gap:9px;font-size:12px;border-bottom:none;border-left:3px solid transparent}
+  .nb span{display:inline;font-size:15px;margin:0}
+  .nb.on{border-left-color:var(--v);border-bottom:none;background:var(--vbg)}
+  .main{margin-top:var(--hdr);margin-left:176px;flex:1}
+  .tela{padding:16px 22px 60px;max-width:940px}
+}
+
+/* ── BASE ── */
+.card{background:var(--surf);border-radius:var(--raio);padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.ctit{font-size:10px;font-weight:700;color:var(--v);text-transform:uppercase;letter-spacing:.9px;margin-bottom:9px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:none;border-radius:9px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .15s}
+.btn:active{opacity:.7}
+.bP{padding:12px;font-size:14px;width:100%}
+.bM{padding:8px 13px;font-size:12px}
+.bS{padding:5px 10px;font-size:11px;border-radius:7px}
+.bXS{padding:4px 8px;font-size:10px;border-radius:6px}
+.vd{background:var(--v);color:#fff}
+.vm{background:var(--r);color:#fff}
+.az{background:var(--az);color:#fff}
+.cz{background:var(--c3);color:var(--c1)}
+.vd-out{background:var(--surf);color:var(--v);border:2px solid var(--v)}
+.mt{margin-top:8px}
+.fl{font-size:10px;font-weight:700;color:var(--c2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;display:block}
+.fi,.fs,.ft{width:100%;padding:10px;border:2px solid var(--c3);border-radius:8px;font-size:13px;background:var(--surf);color:var(--c1);font-family:inherit;-webkit-appearance:none}
+.fi:focus,.fs:focus,.ft:focus{outline:none;border-color:var(--v)}
+.ft{min-height:64px;resize:vertical}
+.fg{margin-bottom:9px}
+.pb-bg{background:var(--c3);border-radius:99px;height:10px;overflow:hidden;margin-top:4px}
+.pb{height:100%;background:var(--v2);border-radius:99px;transition:width .5s}
+.pl{display:flex;justify-content:space-between;font-size:11px;color:var(--c2)}
+.tag{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700;display:inline-block}
+.tv{background:var(--vbg);color:var(--v)}.ta{background:var(--abg);color:#8A5500}
+.tr{background:var(--rbg);color:var(--r)}.tb{background:var(--azbg);color:var(--az)}
+.alerta{padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px}
+.al-r{background:var(--rbg);color:var(--r)}.al-a{background:var(--abg);color:#8A5500}.al-v{background:var(--vbg);color:var(--v)}
+.div{height:1px;background:var(--c3);margin:10px 0}
+.stit{font-size:10px;font-weight:700;color:var(--c2);text-transform:uppercase;letter-spacing:1px;margin:12px 0 6px}
+.empty{text-align:center;padding:24px 12px;color:var(--c2)}
+.empty .ei{font-size:36px;margin-bottom:6px}
+.empty p{font-size:12px;line-height:1.5}
+.bloco-info{background:var(--azbg);border-radius:8px;padding:8px 11px;font-size:11px;color:var(--az);font-weight:600;margin-bottom:10px;border-left:4px solid var(--az)}
+
+/* ── PERGUNTAS-CHAVE ── */
+.pq-wrap-outer{margin-bottom:0}
+.pq-bloco{border:2px solid var(--c3);border-radius:12px;background:var(--surf);margin-bottom:10px;overflow:hidden}
+.pq-bloco-header{display:flex;align-items:center;gap:9px;padding:12px 13px}
+.pq-icone{font-size:20px;min-width:26px}
+.pq-txt{flex:1}
+.pq-titulo{font-size:13px;font-weight:700;line-height:1.3}
+.pq-sub{font-size:10px;color:var(--c2);margin-top:1px}
+
+/* Botão sim/não com estado neutro */
+.pq-resp-area{display:flex;gap:5px;flex-shrink:0}
+.pq-rbtn{padding:5px 11px;border-radius:7px;border:2px solid var(--c3);font-size:11px;font-weight:700;cursor:pointer;background:var(--surf);color:var(--c2);font-family:inherit;transition:all .2s}
+.pq-rbtn.sim-on{background:var(--r);color:#fff;border-color:var(--r)}
+.pq-rbtn.nao-on{background:var(--v);color:#fff;border-color:var(--v)}
+
+/* Eventos dentro de cada pergunta */
+.pq-eventos{border-top:2px solid var(--c3);background:var(--surf2)}
+.pq-evento{border-bottom:2px solid var(--c3);padding:12px}
+.pq-evento:last-child{border-bottom:none}
+.pq-evento-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pq-evento-label{font-size:11px;font-weight:700;color:var(--v);text-transform:uppercase;letter-spacing:.5px}
+.pq-evento-del{background:none;border:none;cursor:pointer;color:var(--r);font-size:14px;padding:2px 5px;font-family:inherit}
+
+/* Fato box */
+.fato-box{background:var(--surf);border:2px solid var(--c3);border-radius:9px;padding:11px;margin-bottom:10px}
+.fato-tit{font-size:10px;font-weight:700;color:var(--c2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.fato-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+@media(max-width:500px){.fato-grid{grid-template-columns:1fr}}
+.fato-field{display:flex;flex-direction:column;gap:3px}
+.fato-full{grid-column:1/-1}
+.fato-label{font-size:9px;font-weight:700;color:var(--c2);text-transform:uppercase;letter-spacing:.4px}
+.fato-inp{padding:8px 9px;border:2px solid var(--c3);border-radius:7px;font-size:12px;background:var(--surf);color:var(--c1);font-family:inherit;width:100%}
+.fato-inp:focus{outline:none;border-color:var(--v)}
+
+/* Checkbox tipo múltiplo */
+.tipo-multi{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.tipo-chip{padding:5px 10px;border-radius:99px;border:2px solid var(--c3);font-size:11px;font-weight:700;cursor:pointer;background:var(--surf);color:var(--c2);font-family:inherit;transition:all .2s}
+.tipo-chip.on{background:var(--v);color:#fff;border-color:var(--v)}
+
+/* Checklist inline */
+.pq-grupo-tit{font-size:10px;font-weight:700;color:var(--r);text-transform:uppercase;letter-spacing:.5px;margin:9px 0 5px}
+.pq-check-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--c3)}
+.pq-check-item:last-child{border-bottom:none}
+.pq-chk{width:19px;height:19px;min-width:19px;border-radius:4px;border:2px solid var(--c2);background:var(--surf);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .2s;margin-top:1px}
+.pq-chk.ok{background:var(--v);border-color:var(--v);color:#fff}
+.pq-check-txt{font-size:12px;line-height:1.4;flex:1}
+.pq-check-obs{font-size:10px;color:var(--c2);margin-top:1px;font-style:italic}
+
+/* Botão adicionar evento */
+.pq-add-btn{display:flex;align-items:center;gap:6px;width:100%;padding:10px 13px;background:var(--vbg);border:none;border-top:2px solid var(--c3);font-size:12px;font-weight:700;color:var(--v);cursor:pointer;font-family:inherit}
+
+/* ── ATIVIDADES ── */
+.atv-item{border:2px solid var(--c3);border-radius:12px;background:var(--surf);margin-bottom:8px;overflow:hidden}
+.atv-item.pred{border-left:4px solid var(--v)}.atv-item.extra{border-left:4px solid var(--a)}.atv-item.done{background:var(--vbg);border-color:var(--v2)}
+.atv-header{display:flex;align-items:flex-start;gap:9px;padding:12px;cursor:pointer;user-select:none}
+.atv-chk{width:24px;height:24px;min-width:24px;border-radius:50%;border:2.5px solid var(--c2);background:var(--surf);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:all .2s;margin-top:1px}
+.atv-item.done .atv-chk{background:var(--v);border-color:var(--v);color:#fff}
+.atv-nome{font-size:13px;font-weight:700;line-height:1.3;flex:1}
+.atv-item.done .atv-nome{text-decoration:line-through;color:var(--c2)}
+.atv-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+.atv-arrow{font-size:17px;color:var(--c2);transition:transform .25s;align-self:center;flex-shrink:0}
+.atv-item.aberto .atv-arrow{transform:rotate(90deg)}
+.atv-corpo{display:none;border-top:2px solid var(--c3);padding:12px;background:var(--surf2)}
+.atv-item.aberto .atv-corpo{display:block}
+.passos-tit{font-size:10px;font-weight:700;color:var(--c2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.passo-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--c3);align-items:flex-start}
+.passo-item:last-child{border-bottom:none}
+.passo-chk{width:18px;height:18px;min-width:18px;border-radius:4px;border:2px solid var(--c2);background:var(--surf);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .2s;margin-top:1px}
+.passo-chk.ok{background:var(--v);border-color:var(--v);color:#fff}
+.passo-txt{font-size:12px;line-height:1.4;flex:1}
+.pomo-box{background:linear-gradient(135deg,#1B6B3A,#2E8B57);border-radius:10px;padding:12px;margin:10px 0;color:#fff}
+[data-tema="escuro"] .pomo-box{background:linear-gradient(135deg,#0D2A18,#1B6B3A)}
+.pomo-box-tit{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;opacity:.8;margin-bottom:5px}
+.pomo-disp{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-1px;margin-bottom:3px}
+.pomo-disp.pausa{color:#FFD580}
+.pomo-modo-txt{font-size:10px;opacity:.8;margin-bottom:8px}
+.pomo-roteiro{background:rgba(255,255,255,.14);border-radius:7px;padding:8px;margin-bottom:8px;font-size:11px;line-height:1.6}
+.pomo-roteiro strong{display:block;font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+.pomo-btns-row{display:flex;gap:6px}
+.pbtn{padding:8px 14px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.pplay{background:#fff;color:var(--v)}.prst{background:rgba(255,255,255,.18);color:#fff}
+.pciclos{font-size:10px;opacity:.7;margin-top:4px}
+.foto-area{background:var(--azbg);border-radius:9px;padding:10px;margin:10px 0}
+.foto-area-tit{font-size:10px;font-weight:700;color:var(--az);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.foto-reg-item{display:flex;align-items:center;gap:7px;background:var(--surf);border-radius:7px;padding:6px 9px;font-size:11px;margin-bottom:5px}
+.nota-area{margin-top:8px}
+.nota-area label{font-size:10px;font-weight:700;color:var(--c2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;display:block}
+
+/* ── SEMANA ── */
+.sg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}
+.dc{text-align:center}.dn{font-size:9px;font-weight:700;color:var(--c2);text-transform:uppercase;margin-bottom:3px}
+.dci{width:36px;height:36px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:var(--c3);color:var(--c2)}
+.dci.hj{background:var(--v);color:#fff}.dci.ok2{background:var(--vbg);color:var(--v);border:2px solid var(--v)}.dci.pc2{background:var(--abg);color:#8A5500;border:2px solid var(--a)}
+
+/* ── RELATÓRIO (ONE PAGE) ── */
+.op-hdr{background:var(--v);color:#fff;border-radius:11px;padding:14px;margin-bottom:12px}
+.op-titulo{font-size:15px;font-weight:700;margin-bottom:2px}.op-sub{font-size:10px;opacity:.8}
+.op-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.op-stats2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.op-stat{background:var(--surf);border-radius:9px;padding:8px;text-align:center;box-shadow:var(--sh)}
+.op-stat-n{font-size:18px;font-weight:700;color:var(--v)}.op-stat-l{font-size:9px;color:var(--c2);margin-top:1px}
+.op-sec{margin-bottom:12px}.op-sec-tit{font-size:10px;font-weight:700;color:var(--c2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.op-dia-label{font-size:10px;font-weight:700;color:var(--v);margin:9px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.op-item{padding:7px 10px;border-radius:8px;margin-bottom:4px;font-size:12px}
+.op-ok{background:var(--vbg);border-left:3px solid var(--v)}
+.op-pend{background:var(--abg);border-left:3px solid var(--a)}
+.op-ev{background:var(--rbg);border-left:3px solid var(--r);padding:7px 10px;border-radius:8px;margin-bottom:4px;font-size:11px}
+.op-desvio{background:var(--rbg);border-left:3px solid var(--r);padding:7px 10px;border-radius:8px;margin-bottom:4px;font-size:11px}
+.op-rodape{text-align:center;font-size:10px;color:var(--c2);margin-top:12px;padding-top:10px;border-top:1px solid var(--c3)}
+
+/* ── GUIA ── */
+.guia-card{background:var(--surf);border-radius:var(--raio);margin-bottom:9px;box-shadow:var(--sh);overflow:hidden}
+.guia-hdr{display:flex;align-items:center;gap:9px;padding:12px;cursor:pointer}
+.guia-icone{font-size:20px;min-width:26px}
+.guia-info{flex:1}.guia-tit{font-size:13px;font-weight:700}.guia-sub{font-size:10px;color:var(--c2);margin-top:1px}
+.guia-arrow{font-size:16px;color:var(--c2);transition:transform .25s}
+.guia-card.aberto .guia-arrow{transform:rotate(90deg)}
+.guia-corpo{display:none;border-top:2px solid var(--c3);padding:12px;background:var(--surf2)}
+.guia-card.aberto .guia-corpo{display:block}
+.guia-grupo-tit{font-size:10px;font-weight:700;color:var(--v);text-transform:uppercase;letter-spacing:.5px;margin:9px 0 5px}
+.guia-step{display:flex;gap:7px;padding:6px 0;border-bottom:1px solid var(--c3);align-items:flex-start}
+.guia-step:last-child{border-bottom:none}
+.guia-step-n{width:20px;height:20px;min-width:20px;border-radius:50%;background:var(--vbg);color:var(--v);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.guia-step-chk{width:18px;height:18px;min-width:18px;border-radius:4px;border:2px solid var(--c2);background:var(--surf);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .2s;margin-top:1px}
+.guia-step-chk.ok{background:var(--v);border-color:var(--v);color:#fff}
+.guia-step-txt{font-size:12px;line-height:1.4;flex:1}
+.guia-step-obs{font-size:10px;color:var(--c2);font-style:italic;margin-top:2px}
+.guia-btns{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+
+/* ── ENERGIA ── */
+.en-item{padding:9px;border-left:4px solid var(--r);background:var(--rbg);border-radius:0 9px 9px 0;margin-bottom:7px}
+.en-d{font-size:10px;color:var(--c2);margin-bottom:2px}
+.en-t{font-size:12px;font-weight:600;line-height:1.4}
+
+/* ── MODAL ── */
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:flex-end;justify-content:center}
+.mov.on{display:flex}
+@media(min-width:600px){.mov{align-items:center}}
+.modal{background:var(--surf);border-radius:16px 16px 0 0;padding:18px 15px 28px;width:100%;max-width:680px;max-height:92vh;overflow-y:auto;animation:su .25s ease}
+@media(min-width:600px){.modal{border-radius:16px;max-height:85vh}}
+@keyframes su{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mt2{font-size:16px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.mf{font-size:24px;background:none;border:none;cursor:pointer;color:var(--c2);line-height:1;font-family:inherit}
+
+/* ── TOGGLE ── */
+.tw{display:flex;align-items:center;justify-content:space-between;padding:11px;background:var(--vbg);border-radius:10px;margin-bottom:10px;cursor:pointer}
+.tl{font-size:13px;font-weight:600;color:var(--v)}
+.tg{width:44px;height:23px;background:var(--c3);border-radius:99px;position:relative;transition:background .3s;flex-shrink:0}
+.tg.on{background:var(--v)}.tk{width:17px;height:17px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px;transition:left .3s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.tg.on .tk{left:24px}
+.tema-btns{display:flex;gap:7px;margin-top:7px}
+.tema-btn{flex:1;padding:9px;border-radius:8px;border:2px solid var(--c3);font-size:12px;font-weight:700;cursor:pointer;background:var(--surf);color:var(--c1);font-family:inherit}
+.tema-btn.on{background:var(--v);color:#fff;border-color:var(--v)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:66px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--c1);color:var(--surf);padding:8px 16px;border-radius:99px;font-size:12px;font-weight:600;opacity:0;transition:all .25s;z-index:1000;white-space:nowrap;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media print{
+  .nav,.hdr,.btn,.toast,.mov,.pq-add-btn,.guia-btns,.atv-arrow{display:none!important}
+  .tela{display:block!important;padding:0!important}
+  .atv-corpo,.guia-corpo,.pq-corpo,.pq-eventos{display:block!important}
+  body{background:#fff;color:#000;font-size:10pt}
+  .card,.guia-card,.atv-item,.pq-bloco{box-shadow:none!important;border:1px solid #ddd!important;margin-bottom:6pt}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="hdr">
+  <div><div class="hdr-n">André Chiarinelli</div><div class="hdr-c">Saúde e Segurança do Trabalho</div></div>
+  <div class="hdr-r"><div class="hdr-d" id="hdr-d"></div><div class="hdr-t" id="hdr-t"></div></div>
+</div>
+
+<nav class="nav">
+  <button class="nb on" onclick="ir('hoje')"><span>📋</span>Hoje</button>
+  <button class="nb" onclick="ir('semana')"><span>📅</span>Semana</button>
+  <button class="nb" onclick="ir('relatorio')"><span>📊</span>Relatório</button>
+  <button class="nb" onclick="ir('guia')"><span>🗂️</span>Guia</button>
+  <button class="nb" onclick="ir('cfg')"><span>⚙️</span>Configurações</button>
+</nav>
+
+<div class="main">
+
+<!-- ══════ HOJE ══════ -->
+<div class="tela on" id="tela-hoje">
+  <div id="ap-wrap"></div>
+  <div class="card">
+    <div class="pl"><span id="lc">0 de 0</span><span id="lpct">0%</span></div>
+    <div class="pb-bg"><div class="pb" id="pb" style="width:0%"></div></div>
+    <div style="margin-top:6px;font-size:11px;color:var(--c2)" id="sd">Carregando...</div>
+  </div>
+  <div class="card">
+    <div class="ctit">⚡ Aconteceu hoje?</div>
+    <div id="pq-wrap"></div>
+  </div>
+  <div class="card">
+    <div class="ctit">🔴 O que desviou meu plano?</div>
+    <div id="en-hj"><p style="font-size:11px;color:var(--c2)">Nenhum desvio. 🎯</p></div>
+    <button class="btn bM cz mt" onclick="om('m-en')">+ Registrar desvio</button>
+  </div>
+  <div class="bloco-info" id="bloco-hj"></div>
+  <div class="stit">📌 Atividades do dia</div>
+  <div id="lista-hj"></div>
+  <button class="btn bP vd-out mt" onclick="om('m-tar')">＋ Adicionar atividade extra</button>
+</div>
+
+<!-- ══════ SEMANA ══════ -->
+<div class="tela" id="tela-semana">
+  <div class="card">
+    <div class="ctit">📅 Esta semana</div>
+    <div class="bloco-info" id="bloco-sem"></div>
+    <div class="sg" id="sg"></div>
+    <div class="div"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--v)" id="stc">0</div><div style="font-size:9px;color:var(--c2)">Concluídas</div></div>
+      <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--a)" id="stp">0</div><div style="font-size:9px;color:var(--c2)">Pendentes</div></div>
+      <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--c1)" id="stt">0</div><div style="font-size:9px;color:var(--c2)">Total</div></div>
+      <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--v)" id="stpct">0%</div><div style="font-size:9px;color:var(--c2)">Taxa</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctit">🔴 Desvios da semana</div>
+    <div id="en-sem"><p style="font-size:11px;color:var(--c2)">Sem desvios. 🎯</p></div>
+  </div>
+  <div class="stit">Atividades — clique para expandir</div>
+  <div id="lista-sem"></div>
+</div>
+
+<!-- ══════ RELATÓRIO ══════ -->
+<div class="tela" id="tela-relatorio">
+  <div id="op-conteudo"></div>
+  <button class="btn bP vd mt" onclick="imprimirOP()">🖨️ Imprimir / Salvar PDF</button>
+  <button class="btn bP cz mt" onclick="enviarOP()">📧 Enviar por Outlook</button>
+</div>
+
+<!-- ══════ GUIA ══════ -->
+<div class="tela" id="tela-guia">
+  <p style="font-size:12px;color:var(--c2);margin-bottom:11px">Roteiros passo a passo. Use como segunda tela ou imprima para campo.</p>
+  <div id="guia-lista"></div>
+</div>
+
+<!-- ══════ CONFIGURAÇÕES ══════ -->
+<div class="tela" id="tela-cfg">
+  <div class="card">
+    <div class="ctit">🎨 Aparência</div>
+    <div class="fl">Tema</div>
+    <div class="tema-btns">
+      <button class="tema-btn" id="tema-claro" onclick="setTema('claro')">☀️ Claro</button>
+      <button class="tema-btn" id="tema-escuro" onclick="setTema('escuro')">🌙 Escuro</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctit">🔔 Lembretes</div>
+    <div class="tw" onclick="togAlarme()"><span class="tl" id="lal">Ativar notificações</span><div class="tg" id="tgal"><div class="tk"></div></div></div>
+    <div class="fg"><label class="fl">Manhã</label><input type="time" class="fi" id="hm" value="08:00"></div>
+    <div class="fg"><label class="fl">Tarde</label><input type="time" class="fi" id="ht" value="13:30"></div>
+    <div class="fg"><label class="fl">Fim do dia</label><input type="time" class="fi" id="hf" value="17:00"></div>
+  </div>
+  <div class="card">
+    <div class="ctit">🔆 Tela sempre ativa</div>
+    <div class="tw" onclick="togTela()"><span class="tl" id="ltel">Manter tela ligada</span><div class="tg" id="tgtel"><div class="tk"></div></div></div>
+    <p style="font-size:10px;color:var(--c2)">Útil no celular durante atividades de campo.</p>
+  </div>
+  <div class="card">
+    <div class="ctit">📅 Atividades predefinidas</div>
+    <button class="btn bP vd" onclick="forcarPopular()">↺ Recarregar semana atual</button>
+  </div>
+  <div class="card">
+    <div class="ctit">💾 Dados e Sincronização</div>
+    <p style="font-size:11px;color:var(--c2);margin-bottom:9px">Sincronize celular ↔ PC: exporte, envie pelo Outlook para si mesmo, importe no outro dispositivo.</p>
+    <button class="btn bP vd" onclick="expJSON()" style="margin-bottom:7px">📤 Exportar backup (JSON)</button>
+    <button class="btn bP cz" onclick="expOutlook()">📧 Exportar e abrir Outlook</button>
+    <button class="btn bP cz mt" onclick="document.getElementById('iimp').click()">📥 Importar backup</button>
+    <input type="file" id="iimp" accept=".json" style="display:none" onchange="impJSON(event)">
+    <div class="div"></div>
+    <p style="font-size:11px;color:var(--c2);margin-bottom:7px">Ao virar o mês: exporte o backup, depois limpe para começar zerado.</p>
+    <button class="btn bP" style="background:var(--rbg);color:var(--r)" onclick="limpar()">🗑️ Limpar dados do mês</button>
+  </div>
+  <div class="card">
+    <div class="ctit">ℹ️ Sobre</div>
+    <p style="font-size:12px;color:var(--c2);line-height:1.9">
+      André Chiarinelli — Saúde e Segurança do Trabalho<br>
+      Desenvolvido por André Chiarinelli<br>
+      através do modelo Claude Sonnet (Anthropic)<br>
+      Versão 6.0 · Junho de 2026
+    </p>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<!-- MODAL TAREFA -->
+<div class="mov" id="m-tar">
+  <div class="modal">
+    <div class="mt2">Atividade extra <button class="mf" onclick="fm('m-tar')">×</button></div>
+    <div class="fg"><label class="fl">O que precisa ser feito?</label><textarea class="ft" id="ntnome" placeholder="Descreva..."></textarea></div>
+    <div class="fg"><label class="fl">Categoria</label>
+      <select class="fs" id="ntcat">
+        <option>Vistoria / Inspeção</option><option>Treinamento / DDS</option>
+        <option>Documento / Relatório</option><option>Reunião / Alinhamento</option>
+        <option>Auditoria Caterpillar</option><option>Investigação de Incidente</option>
+        <option>EPI / Controle</option><option>Outro</option>
+      </select></div>
+    <div class="fg"><label class="fl">Prazo</label><input type="date" class="fi" id="ntprazo"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <input type="checkbox" id="ntpri" style="width:18px;height:18px">
+      <label for="ntpri" style="font-size:12px;font-weight:600">⭐ Prioridade do dia</label>
+    </div>
+    <div class="fg"><label class="fl">Observações</label><textarea class="ft" id="ntobs"></textarea></div>
+    <button class="btn bP vd" onclick="salvarTarefa()">✓ Salvar</button>
+    <button class="btn bP cz mt" onclick="fm('m-tar')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL ENERGIA -->
+<div class="mov" id="m-en">
+  <div class="modal">
+    <div class="mt2">🔴 Desvio do plano <button class="mf" onclick="fm('m-en')">×</button></div>
+    <div class="fg"><label class="fl">O que aconteceu?</label><textarea class="ft" id="endesc" placeholder="Ex: Resolvi problema de EPI urgente..."></textarea></div>
+    <div class="fg"><label class="fl">Impacto</label>
+      <select class="fs" id="enimp">
+        <option value="baixo">Pequeno — recuperei no mesmo dia</option>
+        <option value="medio">Médio — ficou para amanhã</option>
+        <option value="alto">Grande — impactou entrega do mês</option>
+      </select></div>
+    <div class="fg"><label class="fl">Atividade afetada</label><input type="text" class="fi" id="entar" placeholder="Qual ficou para trás?"></div>
+    <button class="btn bP vm" onclick="salvarEnergia()">⚡ Registrar</button>
+    <button class="btn bP cz mt" onclick="fm('m-en')">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ════════ DADOS ════════
+let D={
+  tarefas:[],energia:[],
+  pqEventos:{},   // { chaveHj: { movpessoal:[{resp,fatos,checks},...], acidente:[...], ate:[...] } }
+  fotoLembretes:[],guiaChecks:{},
+  alarmeAtivo:false,telaAtiva:false,semanasPopuladas:[],tema:'claro'
+};
+
+// ════════ DEFINIÇÃO DAS PERGUNTAS-CHAVE ════════
+const PQ_DEF=[
+  {
+    id:'movpessoal',icone:'👤',titulo:'Movimentação de pessoal',sub:'Admissão, demissão ou transferência',
+    fatosCfg:[
+      {id:'nome',label:'Nome do colaborador',tipo:'text',ph:'Nome completo',full:true},
+      {id:'funcao',label:'Função / Cargo',tipo:'text',ph:'Ex: Operador de produção'},
+      {id:'equipe',label:'Equipe / Setor',tipo:'text',ph:'Ex: Equipe ADM'},
+      {id:'turno',label:'Turno',tipo:'text',ph:'Ex: Turno 201 — seg a sex'},
+      {id:'tipo',label:'Tipo',tipo:'select',opts:['Admissão','Demissão','Transferência']},
+      {id:'obs',label:'Observações',tipo:'textarea',ph:'Informações adicionais...',full:true},
+    ],
+    grupos:[
+      {label:'Admissão',checks:[
+        {t:'ASO admissional realizado?',o:'Obrigatório antes do início das atividades (NR-7).'},
+        {t:'EPIs entregues e ficha assinada?',o:'Detalhar cada EPI com número do CA.'},
+        {t:'Integração SST realizada e termo assinado?',o:'Riscos, procedimentos, regras Caterpillar.'},
+        {t:'Cadastro atualizado no GPS/SOC?',o:'Setor, função, liderança direta.'},
+        {t:'Liderança local informada sobre riscos da função?',o:'Briefing com supervisor direto.'},
+        {t:'Incluído na lista de DDS?',o:'Comunicar liderança operacional.'},
+      ]},
+      {label:'Demissão',checks:[
+        {t:'ASO demissional realizado?',o:'Obrigatório por NR-7. No último dia ou antes.'},
+        {t:'EPIs devolvidos e registrados na ficha?',o:'Assinatura do colaborador na devolução.'},
+        {t:'CIPA: substituição providenciada (se membro)?',o:'Se titular, acionar suplente.'},
+        {t:'GPS/SOC atualizado com o desligamento?',o:'Evitar ASO vencido na auditoria.'},
+        {t:'CIAT encerrada (se havia ocorrência em aberto)?',o:'Fechar antes do desligamento.'},
+      ]},
+      {label:'Transferência',checks:[
+        {t:'ASO de transferência realizado (se mudança de risco)?',o:'NR-7 exige quando há mudança de exposição.'},
+        {t:'Novo mapeamento de risco verificado?',o:'Pode exigir EPIs diferentes.'},
+        {t:'Novos EPIs entregues e ficha atualizada?',o:'Nova ficha para a nova função.'},
+        {t:'Integração sobre os novos riscos realizada?',o:'Mesmo colaborador, novo setor = novos riscos.'},
+        {t:'GPS/SOC atualizado com a transferência?',o:'Setor, função, nova liderança.'},
+      ]},
+    ]
+  },
+  {
+    id:'acidente',icone:'🚨',titulo:'Acidente / Incidente',sub:'Com ou sem afastamento, ou quase-acidente',
+    fatosCfg:[
+      {id:'quem',label:'Quem? (envolvido)',tipo:'text',ph:'Nome do colaborador'},
+      {id:'quando',label:'Quando? (data e hora)',tipo:'text',ph:'Ex: 22/06/2026 às 14h30'},
+      {id:'onde',label:'Onde? (local exato)',tipo:'text',ph:'Ex: Setor produção — máquina X'},
+      {id:'tes',label:'Testemunhas',tipo:'text',ph:'Nomes das testemunhas'},
+      {id:'tipo',label:'Tipo de ocorrência',tipo:'select',opts:['Acidente com afastamento (CAF)','Acidente sem afastamento (ASA)','Incidente / Quase-acidente']},
+      {id:'desc',label:'Descrição resumida',tipo:'textarea',ph:'O que aconteceu...',full:true},
+    ],
+    grupos:[
+      {label:'Acidente COM afastamento (CAF)',checks:[
+        {t:'Socorro/atendimento médico providenciado imediatamente?',o:'Prioridade absoluta. SAMU 192 se necessário.'},
+        {t:'Área isolada e preservada para investigação?',o:'Não mover evidências.'},
+        {t:'Liderança e coordenador comunicados?',o:'Comunicação imediata.'},
+        {t:'Caterpillar comunicada dentro do prazo (SLA)?',o:'Geralmente 1h para CAF.'},
+        {t:'Grupo no WhatsApp foi aberto?',o:'Obrigatório em casos de acidente com lesão pessoal.'},
+        {t:'CAT emitida?',o:'Obrigatória por lei. Prazo: 1º dia útil.'},
+        {t:'CIAT aberta?',o:'Investigação obrigatória — supervisor conduz.'},
+        {t:'Fotos e evidências coletadas?',o:'Local, EPIs, equipamentos, condições.'},
+        {t:'Plano de ação elaborado com responsáveis e prazos?',o:''},
+      ]},
+      {label:'Acidente SEM afastamento (ASA)',checks:[
+        {t:'Atendimento médico providenciado?',o:'Registro médico necessário mesmo sem afastamento.'},
+        {t:'Liderança comunicada imediatamente?',o:'Nunca ocultar ocorrências.'},
+        {t:'Grupo no WhatsApp foi aberto?',o:'Verificar necessidade conforme protocolo interno (se houve lesão).'},
+        {t:'Caterpillar comunicada (se exigido)?',o:'Verificar SLA para ASA no contrato.'},
+        {t:'CIAT aberta pelo supervisor?',o:'Supervisor conduz investigação de ASA.'},
+        {t:'Causas básicas identificadas?',o:'Fator humano, material ou ambiental.'},
+        {t:'Plano de ação elaborado?',o:'Com responsável e prazo.'},
+      ]},
+      {label:'Incidente / Quase-acidente',checks:[
+        {t:'Liderança comunicada imediatamente?',o:'Incidente é sinal de risco ativo.'},
+        {t:'Risco isolado ou controlado?',o:'Eliminar ou controlar o perigo.'},
+        {t:'APSMA preenchido e registrado?',o:'Conta para a meta mensal de alertas preventivos.'},
+        {t:'Causa raiz identificada?',o:'Condição insegura, ato inseguro ou falha de gestão?'},
+        {t:'Ação corretiva imediata tomada?',o:'Mesmo que provisória — registrar.'},
+        {t:'Verificado risco similar em outros setores/equipamentos?',o:'Auditar pontos parecidos.'},
+      ]},
+    ]
+  },
+  {
+    id:'ate',icone:'🔒',titulo:'Permissão de Trabalho Especial',sub:'Espaço confinado, altura, elétrico, trabalho a quente',
+    fatosCfg:[
+      {id:'atividade',label:'Nome da atividade',tipo:'text',ph:'Ex: Manutenção de Telhado — Reparo de Goteira',full:true},
+      {id:'exec',label:'Executante(s)',tipo:'text',ph:'Nome(s) do(s) executante(s)',full:true},
+      {id:'enc',label:'Encarregado responsável',tipo:'text',ph:'Nome do supervisor / encarregado'},
+      {id:'local',label:'Local de execução',tipo:'text',ph:'Ex: Setor manutenção — caldeira 2'},
+      {id:'prev',label:'Previsão de término',tipo:'text',ph:'Ex: 22/06/2026 às 16h'},
+      {id:'tipos',label:'Tipo(s) de trabalho (pode ser mais de um)',tipo:'multi',opts:['Espaço confinado','Trabalho em altura','Trabalho elétrico (NR-10)','Trabalho a quente','Outro risco especial'],full:true},
+      {id:'obs',label:'Riscos principais / Observações',tipo:'textarea',ph:'Principais riscos identificados na ATE...',full:true},
+    ],
+    grupos:[
+      {label:'Checklist ATE',checks:[
+        {t:'Tarefa identificada formalmente como trabalho de risco?',o:'Espaço confinado, altura, elétrico, quente — ATE obrigatória.'},
+        {t:'Formulário ATE elaborado pelo executante?',o:'Executante responsável por elaborar e aplicar.'},
+        {t:'Riscos de todas as etapas identificados?',o:'Analisar cada etapa separadamente.'},
+        {t:'Medidas de controle para cada risco definidas?',o:'EPIs específicos, isolamentos, procedimentos, emergência.'},
+        {t:'Supervisor verificou e assinou a liberação?',o:'Liberação formal ANTES de iniciar — sem assinatura = não autorizado.'},
+        {t:'Executantes receberam briefing sobre riscos e controles?',o:'Registrar presença de todos.'},
+        {t:'ATE arquivada após conclusão?',o:'Supervisor arquiva — evidência do indicador ATE no PDS.'},
+      ]},
+    ]
+  },
+];
+
+// ════════ ATIVIDADES PREDEFINIDAS ════════
+function semDoMes(){return Math.min(4,Math.ceil(new Date().getDate()/7));}
+const BLOCOS=[
+  {nome:'Bloco 1 — Documentação Legal',sub:'PGR, LTCAT, PCMSO, ASOs'},
+  {nome:'Bloco 2 — CIPA e EPI',sub:'Constituição, CAs válidos, fichas'},
+  {nome:'Bloco 3 — Treinamentos e LOTO',sub:'NRs obrigatórias, bloqueio'},
+  {nome:'Bloco 4+5 — Acidentes, Fórum e Campo',sub:'Investigações, COACHs, Regras de Ouro'},
+];
+function getAtividades(sem){
+  const b=BLOCOS[sem-1];
+  return[
+    {dia:'seg',nome:'ATE — Verificar e arquivar autorizações da semana',cat:'PDS / Gestão GPS',principal:true,
+     passos:[{t:'Reunir todas as ATEs emitidas na semana anterior',o:'Físicas ou digitais.'},{t:'Conferir assinaturas: executante e liberação do supervisor',o:'Toda ATE deve ter as duas.'},{t:'Verificar se todas as tarefas de risco tiveram ATE',o:'Nenhum trabalho de risco sem ATE.'},{t:'Registrar no controle mensal de ATEs',o:''},{t:'Arquivar em pasta organizada por data',o:'Disponível para auditoria.'}],
+     roteiro:'Nos primeiros 10 min: reúna as ATEs. Próximos 10 min: confira assinaturas e pendências. Últimos 5 min: arquive e registre no controle.'},
+    {dia:'seg',nome:`Auditoria Caterpillar — ${b.nome} (parte 1)`,cat:'Auditoria Caterpillar',principal:false,
+     passos:[{t:`Abrir planilha de auditoria — seção "${b.nome}"`,o:''},{t:'Verificar item a item conforme Guia',o:'Use a aba Guia como referência.'},{t:'Fotografar documentos com pendência relevante',o:'Galeria do celular — pasta André SST.'},{t:'Anotar não conformidades com data e responsável',o:''},{t:'Salvar e anotar onde retomar amanhã',o:''}],
+     roteiro:`Primeiros 15 min: abra o bloco "${b.nome}". Próximos 10 min: verifique cada item. Últimos 5 min: anote pendências e onde retomar.`},
+    {dia:'ter',nome:'CIAT — Monitorar ações abertas de investigações',cat:'PDS / Gestão GPS',principal:true,
+     passos:[{t:'Abrir controle de ações de acidentes/incidentes',o:''},{t:'Verificar quais ações estão no prazo, atrasadas ou concluídas',o:''},{t:'Cobrar responsáveis por ações atrasadas',o:'E-mail ou presencialmente — registrar a cobrança.'},{t:'Atualizar status das ações concluídas',o:'Com data e evidência.'},{t:'Registrar no relatório mensal do PDS',o:'Indicador CIAT.'}],
+     roteiro:'Primeiros 10 min: abra o controle. Próximos 10 min: identifique atrasadas e cobre responsáveis. Últimos 5 min: atualize o status.'},
+    {dia:'ter',nome:`Auditoria Caterpillar — ${b.nome} (parte 2)`,cat:'Auditoria Caterpillar',principal:false,
+     passos:[{t:'Retomar a planilha de onde parou ontem',o:''},{t:'Concluir os itens restantes do bloco',o:''},{t:'Registrar evidências coletadas',o:''},{t:'Listar NCs com prazo e responsável',o:''},{t:'Salvar e fechar o bloco da semana',o:''}],
+     roteiro:'Primeiros 5 min: localize onde parou. Próximos 15 min: conclua os itens. Últimos 5 min: registre NCs e salve.'},
+    {dia:'qua',nome:'IPSMA — Inspeção planejada conforme plano anual',cat:'PDS / Gestão GPS',principal:true,
+     passos:[{t:'Verificar qual item do plano anual está previsto esta semana',o:'Somente equipamentos de classificação A.'},{t:'Pegar formulário IPSMA',o:'Formulário pré-estabelecido GPS.'},{t:'Inspecionar in loco com liderança ou cipeiro',o:'Ir ao campo — não inspecionar da mesa.'},{t:'Registrar todas as NCs com foto',o:'Uma foto por não conformidade.'},{t:'Ação imediata para itens críticos: isolar, sinalizar, bloquear',o:''},{t:'Entregar formulário para consolidação mensal',o:'Indicador IPSMA.'}],
+     roteiro:'Primeiros 5 min: confirme o item do plano. Próximos 15 min: realize a inspeção. Últimos 5 min: registre NCs e tome ação imediata.'},
+    ...(sem===1||sem===3?[{dia:'qua',nome:'LPP — Elaborar Lição Ponto a Ponto',cat:'PDS / Gestão GPS',principal:false,
+     passos:[{t:'Identificar tema: desvio da semana (CCSMA, APSMA ou CIAT)',o:''},{t:'Esboçar LPP com ilustração "certo × errado"',o:'Visual é mais eficaz que texto.'},{t:'Qualquer colaborador deve entender só de olhar',o:''},{t:'Apresentar no próximo DDS ou fixar no quadro',o:''},{t:'Arquivar como evidência para o PDS',o:'Indicador LPP.'}],
+     roteiro:'Primeiros 10 min: escolha o tema. Próximos 10 min: elabore a ilustração. Últimos 5 min: programe apresentação no DDS.'}]:[]),
+    {dia:'qui',nome:'CCSMA — Caminhada comportamental',cat:'PDS / Gestão GPS',principal:true,
+     passos:[{t:'Escolher colaborador no posto — sem aviso prévio',o:'O comportamento real é o observado sem aviso.'},{t:'Abordar com planilha CCSMA da GPS',o:''},{t:'Observar: EPI, postura, comportamento, método',o:''},{t:'Registrar desvios com local e horário',o:''},{t:'Ação imediata para desvios críticos',o:'Ver e agir.'},{t:'Entregar cartão verde se boa performance',o:'Programa P.A.I.'},{t:'Entregar formulário para consolidação',o:'Indicador CCSMA.'}],
+     roteiro:'Primeiros 5 min: escolha setor e colaborador. Próximos 15 min: realize a caminhada. Últimos 5 min: registre e tome ação imediata.'},
+    {dia:'qui',nome:'DCS — Acompanhar Diálogo Comportamental com CIPA',cat:'PDS / Gestão GPS',principal:false,
+     passos:[{t:'Confirmar com cipeiro se DCS foi realizado',o:'CIPA executa, você acompanha.'},{t:'Verificar se correções propostas foram implementadas',o:''},{t:'Registrar acompanhamento no controle do PDS',o:'Indicador DCS.'}],
+     roteiro:'Primeiros 10 min: contate o cipeiro. Próximos 10 min: cheque correções. Últimos 5 min: atualize o controle.'},
+    {dia:'sex',nome:'APSMA — Consolidar alertas preventivos da semana',cat:'PDS / Gestão GPS',principal:true,
+     passos:[{t:'Reunir todos os formulários APSMA da semana',o:''},{t:'Verificar se condições identificadas foram corrigidas',o:'Cada APSMA deve ter ação de fechamento.'},{t:'Consolidar no controle mensal',o:''},{t:'Calcular se a meta semanal foi atingida',o:''},{t:'Lançar no controle do PDS',o:'Indicador APSMA.'}],
+     roteiro:'Primeiros 10 min: reúna os APSMAs. Próximos 10 min: verifique correções. Últimos 5 min: consolide e calcule % da meta.'},
+    ...(sem===4?[
+      {dia:'sex',nome:'RMSMA — Organizar Reunião Mensal de Segurança',cat:'PDS / Gestão GPS',principal:false,
+       passos:[{t:'Preparar pauta: resultados do mês, pendências, metas',o:''},{t:'Convocar: liderança, SESMT, presidente da CIPA',o:''},{t:'Conduzir reunião — máximo 1 hora',o:''},{t:'Registrar ata assinada por todos',o:'Evidência obrigatória.'},{t:'Expor resultados no quadro de gestão à vista',o:''},{t:'Planejar DDS pós-RMSMA com resultados',o:''}],
+       roteiro:'Dedique a tarde de sexta para preparo e execução da RMSMA. Pauta nos primeiros 20 min. Realize. Ata ao final.'},
+      {dia:'sex',nome:'Auditoria Caterpillar — Fechamento do mês (Blocos 4+5)',cat:'Auditoria Caterpillar',principal:false,
+       passos:[{t:'Verificar: acidentes investigados, CATs emitidas, planos em dia',o:''},{t:'Atualizar estatísticas TFA/TGA',o:''},{t:'Verificar COACHs e Regras de Ouro divulgadas',o:''},{t:'Verificar campo: inspeções, registros, fotos',o:''},{t:'Consolidar tudo para entrega no dia 1',o:''}],
+       roteiro:'Reserve os últimos 25 min da sexta para fechar os dois blocos restantes da auditoria.'},
+    ]:[]),
+  ];
+}
+
+// ════════ UTILS ════════
+function semKey(){const d=new Date(),day=d.getDay(),diff=d.getDate()-day+(day===0?-6:1);return new Date(new Date(d).setDate(diff)).toISOString().split('T')[0];}
+function mesKey(){const n=new Date();return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;}
+function diaSig(d){return['dom','seg','ter','qua','qui','sex','sab'][d];}
+function fmtHora(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function fmtDataLonga(d){return d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});}
+function om(id){document.getElementById(id).classList.add('on');}
+function fm(id){document.getElementById(id).classList.remove('on');}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2800);}
+function chaveHj(){return`${semKey()}_${diaSig(new Date().getDay())}`;}
+function save(){try{localStorage.setItem('asst_v6',JSON.stringify(D));}catch(e){}}
+function load(){try{const r=localStorage.getItem('asst_v6');if(r){const p=JSON.parse(r);D={...D,...p};}}catch(e){}}
+window.addEventListener('beforeunload',()=>save());
+
+// ════════ POPULAR SEMANA ════════
+function popularSemana(forcar=false){
+  const sk=semKey();
+  if(!forcar&&D.semanasPopuladas.includes(sk))return;
+  const sem=semDoMes();
+  getAtividades(sem).forEach(a=>{
+    const existe=D.tarefas.some(t=>t.semana===sk&&t.dia===a.dia&&t.predNome===a.nome);
+    if(!existe)D.tarefas.push({id:Date.now()+Math.random(),nome:a.nome,cat:a.cat,passos:a.passos||[],roteiro:a.roteiro||'',prazo:'',obs:'',principal:a.principal,concluida:false,dia:a.dia,semana:sk,criadaEm:new Date().toISOString(),concluidaEm:null,pred:true,predNome:a.nome,pomoSeg:0,pomoCiclo:1,pomoAtivo:false,notaConc:''});
+  });
+  if(!D.semanasPopuladas.includes(sk))D.semanasPopuladas.push(sk);
+  save();
+}
+function forcarPopular(){const sk=semKey();D.semanasPopuladas=D.semanasPopuladas.filter(s=>s!==sk);popularSemana(false);renderHoje();renderSemana();toast('↺ Semana recarregada!');}
+
+// ════════ INIT ════════
+let wl=null;
+function init(){
+  load();popularSemana();aplicarTema(D.tema||'claro');
+  tick();setInterval(tick,1000);
+  renderHoje();renderSemana();renderPQ();renderEnHj();renderRelatorio();renderGuia();
+  alertaPrazo();
+  if(D.telaAtiva)ativarWL();
+  if(D.telaAtiva)document.getElementById('tgtel').classList.add('on');
+  if(D.alarmeAtivo)document.getElementById('tgal').classList.add('on');
+}
+function tick(){
+  const n=new Date(),ds=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],ms=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  document.getElementById('hdr-d').textContent=`${ds[n.getDay()]}, ${n.getDate()} ${ms[n.getMonth()]}`;
+  document.getElementById('hdr-t').textContent=n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+function ir(id){
+  document.querySelectorAll('.tela').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tela-'+id).classList.add('on');
+  ['hoje','semana','relatorio','guia','cfg'].forEach((n,i)=>{if(n===id)document.querySelectorAll('.nb')[i].classList.add('on');});
+  if(id==='semana')renderSemana();
+  if(id==='relatorio')renderRelatorio();
+}
+function diasP1(){const h=new Date(),p=new Date(h.getFullYear(),h.getMonth()+1,1);return Math.ceil((p-h)/86400000);}
+function alertaPrazo(){
+  const d=diasP1(),w=document.getElementById('ap-wrap');
+  if(d<=3)w.innerHTML=`<div class="alerta al-r">🚨 ${d} dia(s) para o fechamento!</div>`;
+  else if(d<=7)w.innerHTML=`<div class="alerta al-a">⚠️ ${d} dias para o dia 1.</div>`;
+  else if(d<=14)w.innerHTML=`<div class="alerta al-v">📅 ${d} dias para o dia 1.</div>`;
+  else w.innerHTML='';
+}
+
+// ════════ PERGUNTAS-CHAVE — MÚLTIPLOS EVENTOS ════════
+function getPQEventos(ch,pqId){
+  if(!D.pqEventos[ch])D.pqEventos[ch]={};
+  if(!D.pqEventos[ch][pqId])D.pqEventos[ch][pqId]=[];
+  return D.pqEventos[ch][pqId];
+}
+
+function renderPQ(){
+  const ch=chaveHj();
+  document.getElementById('pq-wrap').innerHTML=PQ_DEF.map(pq=>renderPQBloco(pq,ch)).join('');
+}
+
+function renderPQBloco(pq,ch){
+  const eventos=getPQEventos(ch,pq.id);
+  const temSim=eventos.some(e=>e.resp==='sim');
+  const eventosHtml=eventos.map((ev,idx)=>renderEvento(pq,ch,idx,ev)).join('');
+  return`<div class="pq-bloco" id="pqbloco-${pq.id}">
+    <div class="pq-bloco-header">
+      <div class="pq-icone">${pq.icone}</div>
+      <div class="pq-txt"><div class="pq-titulo">${pq.titulo}</div><div class="pq-sub">${pq.sub}</div></div>
+    </div>
+    ${eventos.length?`<div class="pq-eventos" id="pqev-${pq.id}">${eventosHtml}</div>`:''}
+    <button class="pq-add-btn" onclick="addEvento('${pq.id}')">＋ Registrar ocorrência</button>
+  </div>`;
+}
+
+function renderEvento(pq,ch,idx,ev){
+  const label=`Ocorrência ${idx+1}${ev.fatos?.tipo?' — '+ev.fatos.tipo:ev.fatos?.atividade?' — '+ev.fatos.atividade.substring(0,30):''}`;
+  const simSel=ev.resp==='sim'?'sim-on':'';
+  const naoSel=ev.resp==='nao'?'nao-on':'';
+
+  // Campos de fato
+  const fatosHtml=pq.fatosCfg.map(f=>{
+    const val=ev.fatos?.[f.id]||'';
+    let inp='';
+    if(f.tipo==='select'){
+      inp=`<select class="fato-inp" onchange="savFato('${ch}','${pq.id}',${idx},'${f.id}',this.value)">${f.opts.map(o=>`<option${val===o?' selected':''}>${o}</option>`).join('')}</select>`;
+    } else if(f.tipo==='textarea'){
+      inp=`<textarea class="fato-inp" style="min-height:52px;resize:vertical" placeholder="${f.ph||''}" onblur="savFato('${ch}','${pq.id}',${idx},'${f.id}',this.value)">${val}</textarea>`;
+    } else if(f.tipo==='multi'){
+      const sels=Array.isArray(val)?val:[];
+      inp=`<div class="tipo-multi">${f.opts.map(o=>`<button class="tipo-chip ${sels.includes(o)?'on':''}" onclick="togTipoChip('${ch}','${pq.id}',${idx},'${f.id}','${o}',this)">${o}</button>`).join('')}</div>`;
+    } else {
+      inp=`<input type="text" class="fato-inp" placeholder="${f.ph||''}" value="${val}" onblur="savFato('${ch}','${pq.id}',${idx},'${f.id}',this.value)">`;
+    }
+    return`<div class="fato-field ${f.full?'fato-full':''}"><span class="fato-label">${f.label}</span>${inp}</div>`;
+  }).join('');
+
+  // Checklist por grupo
+  const checkHtml=ev.resp==='sim'?pq.grupos.map((g,gi)=>`
+    <div class="pq-grupo-tit">${g.label}</div>
+    ${g.checks.map((c,ci)=>{
+      const key=`${ch}_${pq.id}_${idx}_${gi}_${ci}`;
+      const ok=ev.checks?.[key];
+      return`<div class="pq-check-item">
+        <div class="pq-chk ${ok?'ok':''}" onclick="togEvCheck('${ch}','${pq.id}',${idx},'${key}',this)">${ok?'✓':''}</div>
+        <div><div class="pq-check-txt">${c.t}</div>${c.o?`<div class="pq-check-obs">💡 ${c.o}</div>`:''}</div>
+      </div>`;
+    }).join('')}`).join(''):'';
+
+  return`<div class="pq-evento" id="pqev-${pq.id}-${idx}">
+    <div class="pq-evento-header">
+      <span class="pq-evento-label">${label}</span>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="pq-resp-area">
+          <button class="pq-rbtn ${simSel}" onclick="setEvResp('${ch}','${pq.id}',${idx},'sim',this)">Sim</button>
+          <button class="pq-rbtn ${naoSel}" onclick="setEvResp('${ch}','${pq.id}',${idx},'nao',this)">Não</button>
+        </div>
+        <button class="pq-evento-del" onclick="delEvento('${ch}','${pq.id}',${idx})" title="Remover esta ocorrência">✕</button>
+      </div>
+    </div>
+    <div class="fato-box">
+      <div class="fato-tit">📝 Dados da ocorrência</div>
+      <div class="fato-grid">${fatosHtml}</div>
+    </div>
+    ${ev.resp==='sim'?`<div style="border-top:1px solid var(--c3);padding-top:9px"><div class="pq-grupo-tit" style="color:var(--r);margin-top:0">⚠️ Checklist de ação</div>${checkHtml}</div>`:''}
+  </div>`;
+}
+
+function addEvento(pqId){
+  const ch=chaveHj();
+  getPQEventos(ch,pqId).push({resp:null,fatos:{},checks:{}});
+  save();renderPQ();toast('+ Ocorrência adicionada.');
+}
+
+function delEvento(ch,pqId,idx){
+  if(!confirm('Remover esta ocorrência?'))return;
+  getPQEventos(ch,pqId).splice(idx,1);
+  save();renderPQ();toast('Ocorrência removida.');
+}
+
+function setEvResp(ch,pqId,idx,resp,btnEl){
+  const ev=getPQEventos(ch,pqId)[idx];if(!ev)return;
+  // Toggle: clicar no mesmo botão já ativo desmarca
+  if(ev.resp===resp){ev.resp=null;}else{ev.resp=resp;}
+  save();renderPQ();
+}
+
+function savFato(ch,pqId,idx,campo,val){
+  const ev=getPQEventos(ch,pqId)[idx];if(!ev)return;
+  if(!ev.fatos)ev.fatos={};
+  ev.fatos[campo]=val;save();
+}
+
+function togTipoChip(ch,pqId,idx,campo,val,el){
+  const ev=getPQEventos(ch,pqId)[idx];if(!ev)return;
+  if(!ev.fatos)ev.fatos={};
+  if(!Array.isArray(ev.fatos[campo]))ev.fatos[campo]=[];
+  const arr=ev.fatos[campo];
+  const i=arr.indexOf(val);
+  if(i>=0){arr.splice(i,1);el.classList.remove('on');}
+  else{arr.push(val);el.classList.add('on');}
+  save();
+}
+
+function togEvCheck(ch,pqId,idx,key,el){
+  const ev=getPQEventos(ch,pqId)[idx];if(!ev)return;
+  if(!ev.checks)ev.checks={};
+  ev.checks[key]=!ev.checks[key];
+  el.classList.toggle('ok',ev.checks[key]);el.textContent=ev.checks[key]?'✓':'';save();
+}
+
+// ════════ ATIVIDADES ════════
+function getTHj(){const h=diaSig(new Date().getDay()),sk=semKey();return D.tarefas.filter(t=>t.dia===h&&t.semana===sk);}
+
+function renderHoje(){
+  const tfs=getTHj(),sem=semDoMes();
+  document.getElementById('bloco-hj').textContent=`📋 Semana ${sem}/4 · Auditoria: ${BLOCOS[sem-1].nome}`;
+  const lista=document.getElementById('lista-hj');
+  if(!tfs.length){lista.innerHTML='<div class="empty"><div class="ei">📋</div><p>Sem atividades hoje.</p></div>';atualizaPb(0,0);renderEnHj();return;}
+  tfs.sort((a,b)=>(b.principal-a.principal)||(a.concluida-b.concluida));
+  lista.innerHTML=tfs.map(t=>renderAtv(t)).join('');
+  atualizaPb(tfs.filter(t=>t.concluida).length,tfs.length);
+  renderEnHj();
+  tfs.forEach(t=>{if(t.pomoAtivo&&!t.concluida)iniciarPomo(t.id);});
+}
+
+function renderAtv(t,semana=false){
+  const predTag=t.pred?'<span class="tag tv">📌 Prevista</span>':'<span class="tag ta">➕ Extra</span>';
+  const priTag=t.principal?'<span class="tag ta">⭐ Prioridade</span>':'';
+  const seg=t.pomoSeg||0;
+  const min=String(Math.floor(seg/60)).padStart(2,'0'),s2=String(seg%60).padStart(2,'0');
+
+  const passosHtml=(t.passos||[]).length?`
+    <div class="passos-tit">Passo a passo</div>
+    ${t.passos.map((p,i)=>{const k=`atv_${t.id}_${i}`;const ok=D.guiaChecks?.[k];return`<div class="passo-item"><div class="passo-chk ${ok?'ok':''}" onclick="togPassoChk('${k}',this)">${ok?'✓':''}</div><div><div class="passo-txt">${p.t}</div>${p.o?`<div style="font-size:10px;color:var(--c2);font-style:italic">${p.o}</div>`:''}</div></div>`;}).join('')}`:'';
+
+  const pomoHtml=t.roteiro?`
+    <div class="pomo-box">
+      <div class="pomo-box-tit">⏱ Pomodoro — roteiro de foco</div>
+      <div class="pomo-disp ${t.pomoFoco===false?'pausa':''}" id="pd-${t.id}">${min}:${s2}</div>
+      <div class="pomo-modo-txt" id="pm-${t.id}">${t.pomoAtivo?(t.pomoFoco===false?'☕ PAUSA':'🍅 FOCO'):'Clique para iniciar'}</div>
+      <div class="pomo-roteiro"><strong>Roteiro</strong>${t.roteiro}</div>
+      <div class="pomo-btns-row">
+        <button class="pbtn ${t.pomoAtivo?'prst':'pplay'}" id="pb-${t.id}" onclick="pomoPP(${t.id})">${t.pomoAtivo?'⏸ Pausar':'▶ Iniciar foco'}</button>
+        <button class="pbtn prst" onclick="pomoRst(${t.id})">↺ Reset</button>
+      </div>
+      <div class="pciclos" id="pc-${t.id}">🍅 Ciclo ${t.pomoCiclo||1} de 4</div>
+    </div>`:'';
+
+  const fotoHtml=!semana?`
+    <div class="foto-area">
+      <div class="foto-area-tit">📷 Evidências</div>
+      <div id="fotos-${t.id}">${renderFotoRegs(t.id)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+        <button class="btn bS az" onclick="registrarFoto(${t.id})">📷 Registrar foto</button>
+        <button class="btn bS cz" onclick="document.getElementById('if-${t.id}').click()">📁 Da galeria</button>
+      </div>
+      <input type="file" id="if-${t.id}" accept="image/*" multiple style="display:none" onchange="addFotoRel(${t.id},event)">
+    </div>`:'';
+
+  const notaHtml=`<div class="nota-area"><label>O que foi feito (aparece no relatório)</label>
+    <textarea class="fi" style="margin-top:3px;min-height:52px" id="nota-${t.id}" placeholder="Resultado desta atividade..." onblur="savNota(${t.id})">${t.notaConc||''}</textarea></div>`;
+
+  return`<div class="atv-item ${t.pred?'pred':'extra'} ${t.concluida?'done':''}" id="atv-${t.id}">
+    <div class="atv-header" onclick="togAtv(${t.id})">
+      <div class="atv-chk" onclick="event.stopPropagation();togT(${t.id})">${t.concluida?'✓':''}</div>
+      <div style="flex:1"><div class="atv-nome">${t.nome}</div><div class="atv-meta">${predTag}${priTag}${t.concluida?'<span class="tag tv">✅</span>':''}</div></div>
+      <div class="atv-arrow">›</div>
+    </div>
+    <div class="atv-corpo">${passosHtml}${pomoHtml}${fotoHtml}${notaHtml}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn bM vd" onclick="togT(${t.id})">${t.concluida?'↩ Reabrir':'✅ Concluir'}</button>
+        ${!t.pred?`<button class="btn bM vm" onclick="delT(${t.id})">🗑 Excluir</button>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function togAtv(id){const el=document.getElementById(`atv-${id}`);if(el)el.classList.toggle('aberto');}
+function togT(id){
+  const t=D.tarefas.find(x=>x.id===id);if(!t)return;
+  t.concluida=!t.concluida;t.concluidaEm=t.concluida?new Date().toISOString():null;
+  if(t.concluida){clearInterval(_itvs[id]);t.pomoAtivo=false;}
+  save();renderHoje();renderSemana();toast(t.concluida?'✅ Concluída!':'↩ Reaberta.');
+}
+function delT(id){if(!confirm('Excluir?'))return;D.tarefas=D.tarefas.filter(t=>t.id!==id);save();renderHoje();toast('🗑 Excluída.');}
+function savNota(id){const t=D.tarefas.find(x=>x.id===id);if(!t)return;const el=document.getElementById(`nota-${id}`);if(el){t.notaConc=el.value;save();}}
+function togPassoChk(k,el){if(!D.guiaChecks)D.guiaChecks={};D.guiaChecks[k]=!D.guiaChecks[k];el.classList.toggle('ok',D.guiaChecks[k]);el.textContent=D.guiaChecks[k]?'✓':'';save();}
+function atualizaPb(c,tot){
+  const p=tot?Math.round(c/tot*100):0;
+  document.getElementById('pb').style.width=p+'%';
+  document.getElementById('lc').textContent=`${c} de ${tot} atividades`;
+  document.getElementById('lpct').textContent=p+'%';
+  document.getElementById('sd').textContent=tot===0?'Nenhuma atividade':p===0?'Comece pela prioridade!':p<50?'💪 Em andamento!':p<100?'🔥 Quase lá!':'🏆 Dia concluído!';
+}
+function salvarTarefa(){
+  const nome=document.getElementById('ntnome').value.trim();if(!nome){toast('Descreva!');return;}
+  D.tarefas.push({id:Date.now(),nome,cat:document.getElementById('ntcat').value,passos:[],roteiro:'',prazo:document.getElementById('ntprazo').value,obs:document.getElementById('ntobs').value.trim(),principal:document.getElementById('ntpri').checked,concluida:false,dia:diaSig(new Date().getDay()),semana:semKey(),criadaEm:new Date().toISOString(),concluidaEm:null,pred:false,pomoSeg:0,pomoCiclo:1,pomoAtivo:false,notaConc:''});
+  save();fm('m-tar');renderHoje();toast('✓ Adicionada!');
+}
+
+// ════════ POMODORO ════════
+const PFOCO=25*60,PPAUSA=5*60,PCICLOS=4;
+const _itvs={};
+function pomoPP(id){
+  const t=D.tarefas.find(x=>x.id===id);if(!t)return;
+  if(t.pomoAtivo){clearInterval(_itvs[id]);delete _itvs[id];t.pomoAtivo=false;save();
+    const b=document.getElementById(`pb-${id}`);if(b){b.textContent='▶ Iniciar foco';b.className='pbtn pplay';}
+    const m=document.getElementById(`pm-${id}`);if(m)m.textContent='Pausado';
+  }else{
+    if(!t.pomoSeg||t.pomoSeg<=0){t.pomoSeg=PFOCO;t.pomoCiclo=1;t.pomoFoco=true;}
+    t.pomoAtivo=true;save();iniciarPomo(id);
+    const b=document.getElementById(`pb-${id}`);if(b){b.textContent='⏸ Pausar';b.className='pbtn prst';}
+  }
+}
+function iniciarPomo(id){
+  clearInterval(_itvs[id]);
+  _itvs[id]=setInterval(()=>{
+    const t=D.tarefas.find(x=>x.id===id);if(!t||!t.pomoAtivo){clearInterval(_itvs[id]);return;}
+    t.pomoSeg--;
+    if(t.pomoSeg<=0){
+      if(t.pomoFoco!==false){
+        if(t.pomoCiclo>=PCICLOS){clearInterval(_itvs[id]);t.pomoAtivo=false;t.pomoSeg=0;save();updPomo(id);toast('🏆 Todos os ciclos!');return;}
+        t.pomoFoco=false;t.pomoSeg=PPAUSA;save();
+        const m=document.getElementById(`pm-${id}`);if(m)m.textContent='☕ PAUSA';
+        const d=document.getElementById(`pd-${id}`);if(d)d.classList.add('pausa');
+        toast('☕ Pausa 5 min!');
+      }else{t.pomoFoco=true;t.pomoCiclo=(t.pomoCiclo||1)+1;t.pomoSeg=PFOCO;save();
+        const m=document.getElementById(`pm-${id}`);if(m)m.textContent='🍅 FOCO';
+        const d=document.getElementById(`pd-${id}`);if(d)d.classList.remove('pausa');
+        toast(`🍅 Ciclo ${t.pomoCiclo}!`);
+      }
+    }
+    updPomo(id);
+  },1000);
+}
+function updPomo(id){
+  const t=D.tarefas.find(x=>x.id===id);if(!t)return;
+  const m=String(Math.floor((t.pomoSeg||0)/60)).padStart(2,'0'),s=String((t.pomoSeg||0)%60).padStart(2,'0');
+  const d=document.getElementById(`pd-${id}`);if(d)d.textContent=`${m}:${s}`;
+  const c=document.getElementById(`pc-${id}`);if(c)c.textContent=`🍅 Ciclo ${t.pomoCiclo||1} de ${PCICLOS}`;
+}
+function pomoRst(id){
+  const t=D.tarefas.find(x=>x.id===id);if(!t)return;
+  clearInterval(_itvs[id]);delete _itvs[id];t.pomoAtivo=false;t.pomoSeg=PFOCO;t.pomoCiclo=1;t.pomoFoco=true;save();
+  const b=document.getElementById(`pb-${id}`);if(b){b.textContent='▶ Iniciar foco';b.className='pbtn pplay';}
+  const d=document.getElementById(`pd-${id}`);if(d){d.textContent='25:00';d.classList.remove('pausa');}
+  const m=document.getElementById(`pm-${id}`);if(m)m.textContent='Clique para iniciar';
+  const c=document.getElementById(`pc-${id}`);if(c)c.textContent=`🍅 Ciclo 1 de ${PCICLOS}`;
+}
+
+// ════════ FOTOS ════════
+function renderFotoRegs(tId){
+  const r=(D.fotoLembretes||[]).filter(f=>f.tId===tId);
+  if(!r.length)return'<span style="font-size:10px;color:var(--c2)">Nenhuma foto registrada.</span>';
+  return r.map(f=>`<div class="foto-reg-item"><span style="color:var(--az);font-weight:700;flex-shrink:0">${f.hora}</span><span style="color:var(--c2);flex:1;font-size:11px">${f.desc}</span></div>`).join('');
+}
+function registrarFoto(tId){
+  const desc=prompt('Descrição da foto:');if(!desc)return;
+  if(!D.fotoLembretes)D.fotoLembretes=[];
+  D.fotoLembretes.push({tId,hora:fmtHora(),desc,data:new Date().toISOString()});
+  save();const el=document.getElementById(`fotos-${tId}`);if(el)el.innerHTML=renderFotoRegs(tId);
+  toast('📷 Registrado! Salve na pasta "André SST".');
+}
+function addFotoRel(tId,e){
+  const files=Array.from(e.target.files);if(!files.length)return;
+  if(!D.fotoLembretes)D.fotoLembretes=[];
+  files.forEach(f=>D.fotoLembretes.push({tId,hora:fmtHora(),desc:`Galeria: ${f.name}`,data:new Date().toISOString()}));
+  save();const el=document.getElementById(`fotos-${tId}`);if(el)el.innerHTML=renderFotoRegs(tId);
+  toast(`📁 ${files.length} foto(s) registrada(s).`);e.target.value='';
+}
+
+// ════════ ENERGIA ════════
+function salvarEnergia(){
+  const desc=document.getElementById('endesc').value.trim();if(!desc){toast('Descreva!');return;}
+  D.energia.push({id:Date.now(),desc,impacto:document.getElementById('enimp').value,tarefa:document.getElementById('entar').value.trim(),dia:diaSig(new Date().getDay()),semana:semKey(),data:new Date().toISOString()});
+  save();fm('m-en');renderEnHj();renderSemana();toast('⚡ Registrado.');
+}
+function renderEnHj(){
+  const h=diaSig(new Date().getDay()),sk=semKey();
+  const it=D.energia.filter(e=>e.dia===h&&e.semana===sk);
+  const el=document.getElementById('en-hj');if(!el)return;
+  if(!it.length){el.innerHTML='<p style="font-size:11px;color:var(--c2)">Nenhum desvio. 🎯</p>';return;}
+  const cs={baixo:'#1B6B3A',medio:'#E8900A',alto:'#C0392B'},lb={baixo:'pequeno',medio:'médio',alto:'GRANDE'};
+  el.innerHTML=it.map(e=>`<div class="en-item" style="border-color:${cs[e.impacto]}">
+    <div class="en-d">${new Date(e.data).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · impacto <strong style="color:${cs[e.impacto]}">${lb[e.impacto]}</strong></div>
+    <div class="en-t">${e.desc}</div>
+    ${e.tarefa?`<span class="tag tr">Afetou: ${e.tarefa}</span>`:''}
+  </div>`).join('');
+}
+
+// ════════ SEMANA ════════
+function renderSemana(){
+  const dias=['seg','ter','qua','qui','sex'],nomes=['Seg','Ter','Qua','Qui','Sex'];
+  const hj=new Date().getDay()-1,sk=semKey(),sem=semDoMes();
+  document.getElementById('sg').innerHTML=dias.map((d,i)=>{
+    const ts=D.tarefas.filter(t=>t.dia===d&&t.semana===sk);
+    const c=ts.filter(t=>t.concluida).length,tot=ts.length;
+    const cl=i===hj?'hj':tot>0&&c===tot?'ok2':c>0?'pc2':'';
+    return`<div class="dc"><div class="dn">${nomes[i]}</div><div class="dci ${cl}">${tot?`${c}/${tot}`:'—'}</div></div>`;
+  }).join('');
+  document.getElementById('bloco-sem').textContent=`📋 Semana ${sem}/4 · ${BLOCOS[sem-1].nome}`;
+  const all=D.tarefas.filter(t=>t.semana===sk);
+  const c=all.filter(t=>t.concluida).length,tot=all.length;
+  document.getElementById('stc').textContent=c;document.getElementById('stp').textContent=tot-c;
+  document.getElementById('stt').textContent=tot;document.getElementById('stpct').textContent=tot?Math.round(c/tot*100)+'%':'0%';
+  const cs={baixo:'#1B6B3A',medio:'#E8900A',alto:'#C0392B'};
+  const enSk=D.energia.filter(e=>e.semana===sk);
+  document.getElementById('en-sem').innerHTML=!enSk.length?'<p style="font-size:11px;color:var(--c2)">Sem desvios. 🎯</p>':enSk.map(e=>`<div class="en-item" style="border-color:${cs[e.impacto]}"><div class="en-d">${new Date(e.data).toLocaleDateString('pt-BR')} · ${e.dia.toUpperCase()}</div><div class="en-t">${e.desc}</div>${e.tarefa?`<span class="tag tr">Afetou: ${e.tarefa}</span>`:''}</div>`).join('');
+  const el=document.getElementById('lista-sem');
+  if(!all.length){el.innerHTML='<div class="empty"><div class="ei">📅</div><p>Sem atividades.</p></div>';return;}
+  el.innerHTML=dias.map((d,i)=>{
+    const ts=all.filter(t=>t.dia===d);if(!ts.length)return'';
+    return`<div class="stit">${nomes[i]}${i===hj?' (Hoje)':''}</div>${ts.map(t=>renderAtv(t,true)).join('')}`;
+  }).join('');
+  all.forEach(t=>{if(t.pomoAtivo&&!t.concluida)iniciarPomo(t.id);});
+}
+
+// ════════ RELATÓRIO ════════
+function getDiaLabel(dSig){const m={'seg':'Segunda-feira','ter':'Terça-feira','qua':'Quarta-feira','qui':'Quinta-feira','sex':'Sexta-feira'};return m[dSig]||dSig;}
+function getDiaData(dSig){
+  const dias={'seg':1,'ter':2,'qua':3,'qui':4,'sex':5};
+  const alvo=dias[dSig];
+  const hoje=new Date();
+  const diff=hoje.getDay()-alvo;
+  const d=new Date(hoje);d.setDate(hoje.getDate()-diff);
+  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+
+function renderRelatorio(){
+  const sk=semKey(),sem=semDoMes(),agora=new Date();
+  const all=D.tarefas.filter(t=>t.semana===sk);
+  const conc=all.filter(t=>t.concluida),pend=all.filter(t=>!t.concluida);
+  const taxa=all.length?Math.round(conc.length/all.length*100):0;
+  const dias=['seg','ter','qua','qui','sex'];
+  const enSk=D.energia.filter(e=>e.semana===sk);
+
+  // Contar ocorrências da semana
+  const contarEvSem=(pqId)=>{
+    let n=0;
+    dias.forEach(d=>{const chD=`${sk}_${d}`;n+=(D.pqEventos[chD]?.[pqId]||[]).filter(e=>e.resp==='sim').length;});
+    return n;
+  };
+  const nMov=contarEvSem('movpessoal'),nAc=contarEvSem('acidente'),nAte=contarEvSem('ate');
+
+  let html=`
+  <div class="op-hdr">
+    <div class="op-titulo">Relatório Semanal — SST</div>
+    <div class="op-sub">André Chiarinelli · Técnico em Segurança do Trabalho</div>
+    <div style="font-size:10px;opacity:.7;margin-top:2px">Semana ${sem}/4 · ${BLOCOS[sem-1].nome} · ${agora.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</div>
+  </div>
+  <div class="op-stats">
+    <div class="op-stat"><div class="op-stat-n">${conc.length}</div><div class="op-stat-l">Concluídas</div></div>
+    <div class="op-stat"><div class="op-stat-n" style="color:var(--a)">${pend.length}</div><div class="op-stat-l">Pendentes</div></div>
+    <div class="op-stat"><div class="op-stat-n">${taxa}%</div><div class="op-stat-l">Taxa semana</div></div>
+    <div class="op-stat"><div class="op-stat-n" style="font-size:14px">${diasP1()}d p/ dia 1</div><div class="op-stat-l">Fechamento</div></div>
+  </div>
+  <div class="op-stats2">
+    <div class="op-stat"><div class="op-stat-n" style="color:var(--c2);font-size:22px">👤 ${nMov}</div><div class="op-stat-l">Movimentação</div></div>
+    <div class="op-stat"><div class="op-stat-n" style="color:var(--r);font-size:22px">🚨 ${nAc}</div><div class="op-stat-l">Acidente/Incidente</div></div>
+    <div class="op-stat"><div class="op-stat-n" style="color:var(--az);font-size:22px">🔒 ${nAte}</div><div class="op-stat-l">Perm. Trabalho Esp.</div></div>
+  </div>`;
+
+  // Ocorrências por dia
+  let temEventos=false;
+  const evHtml=dias.map(d=>{
+    const chD=`${sk}_${d}`;
+    const evDia=[];
+    PQ_DEF.forEach(pq=>{
+      const evs=D.pqEventos[chD]?.[pq.id]||[];
+      evs.filter(e=>e.resp==='sim').forEach(ev=>{
+        const f=ev.fatos||{};
+        let resumo=`${pq.icone} <strong>${pq.titulo}</strong>`;
+        const detalhes=[];
+        if(f.nome)detalhes.push(`Colaborador: ${f.nome}`);
+        if(f.tipo&&!Array.isArray(f.tipo))detalhes.push(`Tipo: ${f.tipo}`);
+        if(Array.isArray(f.tipos)&&f.tipos.length)detalhes.push(`Tipos: ${f.tipos.join(', ')}`);
+        if(f.atividade)detalhes.push(`Atividade: ${f.atividade}`);
+        if(f.quem)detalhes.push(`Quem: ${f.quem}`);
+        if(f.quando)detalhes.push(`Quando: ${f.quando}`);
+        if(f.onde)detalhes.push(`Onde: ${f.onde}`);
+        if(f.tes)detalhes.push(`Testemunhas: ${f.tes}`);
+        if(f.exec)detalhes.push(`Executante(s): ${f.exec}`);
+        if(f.enc)detalhes.push(`Encarregado: ${f.enc}`);
+        if(f.local)detalhes.push(`Local: ${f.local}`);
+        if(f.prev)detalhes.push(`Previsão: ${f.prev}`);
+        if(f.desc)detalhes.push(`Descrição: ${f.desc}`);
+        if(f.obs)detalhes.push(`Obs: ${f.obs}`);
+        evDia.push(`<div class="op-ev">${resumo}<br>${detalhes.map(d2=>`<span style="font-size:10px">${d2}</span>`).join(' · ')}</div>`);
+        temEventos=true;
+      });
+    });
+    if(!evDia.length)return'';
+    return`<div class="op-dia-label">📅 ${getDiaLabel(d)} — ${getDiaData(d)}</div>${evDia.join('')}`;
+  }).join('');
+
+  if(temEventos){html+=`<div class="op-sec"><div class="op-sec-tit">📋 Ocorrências registradas</div>${evHtml}</div>`;}
+
+  // Concluídas por dia
+  html+=`<div class="op-sec"><div class="op-sec-tit">✅ O que foi feito — por dia</div>`;
+  let temConc=false;
+  dias.forEach(d=>{
+    const ts=conc.filter(t=>t.dia===d);if(!ts.length)return;temConc=true;
+    html+=`<div class="op-dia-label">📅 ${getDiaLabel(d)} — ${getDiaData(d)}</div>`;
+    ts.forEach(t=>{html+=`<div class="op-item op-ok"><div style="font-weight:600;font-size:12px">✅ ${t.nome}</div>${t.notaConc?`<div style="font-size:10px;color:var(--c2)">${t.notaConc}</div>`:''}</div>`;});
+  });
+  if(!temConc)html+=`<p style="font-size:11px;color:var(--c2)">Nenhuma atividade concluída ainda.</p>`;
+  html+=`</div>`;
+
+  if(pend.length){
+    html+=`<div class="op-sec"><div class="op-sec-tit">⏳ Pendentes</div>`;
+    pend.forEach(t=>{html+=`<div class="op-item op-pend"><div style="font-weight:600;font-size:12px">⏳ ${t.nome}</div><div style="font-size:10px;color:var(--c2)">${t.cat}</div></div>`;});
+    html+=`</div>`;
+  }
+
+  if(enSk.length){
+    html+=`<div class="op-sec"><div class="op-sec-tit">⚡ Desvios registrados — por dia</div>`;
+    const lb={baixo:'Impacto pequeno',medio:'Impacto médio',alto:'IMPACTO GRANDE'};
+    dias.forEach(d=>{
+      const enD=enSk.filter(e=>e.dia===d);if(!enD.length)return;
+      html+=`<div class="op-dia-label">📅 ${getDiaLabel(d)} — ${getDiaData(d)}</div>`;
+      enD.forEach(e=>{html+=`<div class="op-desvio"><strong>${lb[e.impacto]}</strong><br>${e.desc}${e.tarefa?`<br>Afetou: ${e.tarefa}`:''}</div>`;});
+    });
+    html+=`</div>`;
+  }
+
+  const fotos=(D.fotoLembretes||[]).filter(f=>{const t=D.tarefas.find(x=>x.id===f.tId);return t&&t.semana===sk;});
+  if(fotos.length){
+    html+=`<div class="op-sec"><div class="op-sec-tit">📷 Evidências fotográficas</div>`;
+    fotos.forEach(f=>{const t=D.tarefas.find(x=>x.id===f.tId);html+=`<div class="op-item" style="background:var(--azbg);border-left:3px solid var(--az)"><div style="font-size:12px;font-weight:600">📷 ${f.hora} — ${f.desc}</div><div style="font-size:10px;color:var(--c2)">${t?t.nome:''}</div></div>`;});
+    html+=`</div>`;
+  }
+  html+=`<div class="op-rodape">André Chiarinelli · Técnico em Segurança do Trabalho<br>Gerado em ${agora.toLocaleString('pt-BR')}</div>`;
+  document.getElementById('op-conteudo').innerHTML=html;
+}
+
+function imprimirOP(){
+  renderRelatorio();
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+    body{font-family:Arial,sans-serif;padding:20px;color:#1A1A1A;font-size:10pt;max-width:700px;margin:0 auto}
+    .op-hdr{background:#1B6B3A;color:#fff;border-radius:8px;padding:12px;margin-bottom:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .op-titulo{font-size:14pt;font-weight:700;margin-bottom:2px}.op-sub{font-size:9pt;opacity:.85}
+    .op-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:5px}
+    .op-stats2{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}
+    .op-stat{background:#f5f5f5;border-radius:7px;padding:7px;text-align:center}
+    .op-stat-n{font-size:16pt;font-weight:700;color:#1B6B3A}.op-stat-l{font-size:8pt;color:#5A5A5A}
+    .op-sec{margin-bottom:10px}.op-sec-tit{font-size:9pt;font-weight:700;color:#5A5A5A;text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px}
+    .op-dia-label{font-size:9pt;font-weight:700;color:#1B6B3A;margin:7px 0 3px;text-transform:uppercase;letter-spacing:.5px}
+    .op-item{padding:5px 8px;border-radius:6px;margin-bottom:3px}
+    .op-ok{background:#E8F5EE;border-left:3px solid #1B6B3A}
+    .op-pend{background:#FEF3E2;border-left:3px solid #E8900A}
+    .op-ev,.op-desvio{background:#FDEDED;border-left:3px solid #C0392B;padding:5px 8px;border-radius:6px;margin-bottom:3px;font-size:10pt}
+    .op-rodape{text-align:center;font-size:8pt;color:#888;margin-top:10px;padding-top:8px;border-top:1px solid #ddd}
+    @media print{@page{margin:12mm}}
+  </style></head><body>${document.getElementById('op-conteudo').innerHTML}</body></html>`;
+  const j=window.open('','_blank');
+  if(j){j.document.write(html);j.document.close();setTimeout(()=>j.print(),400);}
+  else{const b=new Blob([html],{type:'text/html;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`RelatorioSST_${new Date().toISOString().split('T')[0]}.html`;a.click();URL.revokeObjectURL(u);}
+}
+
+function enviarOP(){
+  const sk=semKey(),sem=semDoMes(),all=D.tarefas.filter(t=>t.semana===sk),agora=new Date();
+  const conc=all.filter(t=>t.concluida),pend=all.filter(t=>!t.concluida);
+  const dias=['seg','ter','qua','qui','sex'];
+  let b=`André Chiarinelli — Saúde e Segurança do Trabalho\nRelatório Semanal SST — Semana ${sem}/4 · ${agora.toLocaleDateString('pt-BR')}\nTaxa: ${all.length?Math.round(conc.length/all.length*100):0}%\n\n`;
+  // Ocorrências
+  let temEv=false;
+  dias.forEach(d=>{
+    const chD=`${sk}_${d}`;
+    PQ_DEF.forEach(pq=>{
+      const evs=D.pqEventos[chD]?.[pq.id]||[];
+      evs.filter(e=>e.resp==='sim').forEach(ev=>{
+        if(!temEv){b+=`OCORRÊNCIAS:\n`;temEv=true;}
+        const f=ev.fatos||{};
+        b+=`• ${getDiaLabel(d)}: ${pq.titulo}`;
+        if(f.nome)b+=` — ${f.nome}`;if(f.tipo&&!Array.isArray(f.tipo))b+=` (${f.tipo})`;
+        if(f.atividade)b+=` — ${f.atividade}`;
+        b+='\n';
+      });
+    });
+  });
+  if(temEv)b+='\n';
+  if(conc.length){b+=`CONCLUÍDAS:\n${conc.map(t=>`  • ${getDiaLabel(t.dia)}: ${t.nome}${t.notaConc?' — '+t.notaConc:''}`).join('\n')}\n\n`;}
+  if(pend.length){b+=`PENDENTES:\n${pend.map(t=>`  • ${t.nome} [${t.cat}]`).join('\n')}\n\n`;}
+  const enSk=D.energia.filter(e=>e.semana===sk);
+  if(enSk.length){b+=`DESVIOS:\n${enSk.map(e=>`  • ${getDiaLabel(e.dia)}: ${e.desc}`).join('\n')}\n\n`;}
+  b+=`Atenciosamente,\nAndré Chiarinelli — Técnico em Segurança do Trabalho`;
+  window.location.href=`mailto:?subject=${encodeURIComponent(`Relatório Semanal SST — Semana ${sem}/4 — ${agora.toLocaleDateString('pt-BR')}`)}&body=${encodeURIComponent(b)}`;
+}
+
+// ════════ GUIA ════════
+const GUIAS=[
+  {id:'admissao',icone:'👤',titulo:'Admissão de Colaborador',sub:'ASO, EPI, integração, cadastro',
+   grupos:[{label:'Procedimentos de admissão',steps:[
+     {n:'Agendar e realizar ASO admissional',o:'Obrigatório antes do início das atividades (NR-7).'},
+     {n:'Verificar validade e adequação do ASO para a função',o:'Periodicidade conforme os riscos.'},
+     {n:'Levantar todos os EPIs necessários para a função',o:'Conforme mapeamento de risco do setor.'},
+     {n:'Entregar os EPIs e preencher a ficha (NR-06)',o:'Nome, data, tipo, CA, quantidade, assinatura.'},
+     {n:'Realizar integração de SST com o colaborador',o:'Riscos, procedimentos de emergência, regras Caterpillar.'},
+     {n:'Colher assinatura no termo de integração',o:'Guardar — evidência em auditoria.'},
+     {n:'Verificar elegibilidade para a CIPA',o:'Incluir se houver vaga de suplente.'},
+     {n:'Atualizar o cadastro no sistema GPS/SOC',o:'Setor, função, liderança direta.'},
+     {n:'Incluir na lista de participantes do DDS',o:'Comunicar liderança operacional.'},
+     {n:'Briefing com supervisor direto sobre os riscos da função',o:''},
+   ]}]},
+  {id:'demissao',icone:'👋',titulo:'Demissão de Colaborador',sub:'ASO, EPI, CIPA, SESMT',
+   grupos:[{label:'Procedimentos de desligamento',steps:[
+     {n:'Agendar e realizar ASO demissional',o:'Obrigatório por NR-7. No último dia ou antes.'},
+     {n:'Recolher todos os EPIs e registrar na ficha',o:'Assinatura do colaborador confirmando devolução.'},
+     {n:'Verificar se era membro da CIPA — providenciar substituição',o:'Se titular, acionar suplente imediatamente.'},
+     {n:'Atualizar o sistema GPS/SOC com o desligamento',o:'Evitar ASO vencido na auditoria.'},
+     {n:'Comunicar o SESMT formalmente',o:'E-mail ou registro no sistema.'},
+     {n:'Verificar se há CIAT em aberto — garantir encerramento',o:''},
+     {n:'Registrar eventuais pendências de treinamentos no histórico',o:''},
+   ]}]},
+  {id:'transferencia',icone:'🔄',titulo:'Transferência de Colaborador',sub:'ASO, novo risco, EPI atualizado',
+   grupos:[{label:'Procedimentos de transferência',steps:[
+     {n:'Verificar se houve mudança de risco na nova função',o:'NR-7 exige novo ASO quando há mudança de exposição.'},
+     {n:'Realizar ASO de transferência se aplicável',o:''},
+     {n:'Mapear os riscos da nova função',o:'Pode exigir EPIs completamente diferentes.'},
+     {n:'Entregar novos EPIs e preencher nova ficha',o:'Ficha específica para a nova função.'},
+     {n:'Realizar integração sobre os riscos do novo setor',o:'Mesmo colaborador antigo = novos riscos.'},
+     {n:'Atualizar GPS/SOC com a transferência',o:'Novo setor, função e responsável.'},
+     {n:'Comunicar a liderança do setor de destino',o:'Briefing formal.'},
+   ]}]},
+  {id:'caf',icone:'🚨',titulo:'Acidente COM Afastamento (CAF)',sub:'CAT, CIAT, investigação, Caterpillar',
+   grupos:[
+     {label:'Ação imediata (primeiros minutos)',steps:[
+       {n:'Prestar ou acionar socorro imediatamente',o:'SAMU 192 se necessário. Prioridade absoluta.'},
+       {n:'Isolar e preservar a área do acidente',o:'Não mover evidências antes da investigação.'},
+       {n:'Comunicar liderança local e coordenador',o:'Imediatamente.'},
+       {n:'Comunicar a Caterpillar dentro do prazo (SLA)',o:'Geralmente 1h para CAF.'},
+       {n:'Abrir grupo no WhatsApp conforme protocolo',o:'Obrigatório em acidentes com lesão pessoal.'},
+     ]},
+     {label:'Documentação e investigação',steps:[
+       {n:'Emitir a CAT (Comunicação de Acidente de Trabalho)',o:'Prazo: 1º dia útil. Obrigatória por lei.'},
+       {n:'Abrir a CIAT — investigação de acidente',o:'Supervisor/coordenador conduz.'},
+       {n:'Ouvir e registrar testemunhas',o:'Ainda no dia do acidente.'},
+       {n:'Fotografar local, EPIs, equipamentos e condições',o:'Antes de qualquer modificação.'},
+       {n:'Elaborar plano de ação com responsáveis e prazos',o:''},
+       {n:'Divulgar resultado da investigação no DDS',o:'Aprendizado coletivo.'},
+     ]},
+   ]},
+  {id:'asa',icone:'⚠️',titulo:'Acidente SEM Afastamento (ASA)',sub:'CIAT, investigação, plano de ação',
+   grupos:[{label:'Procedimentos de ASA',steps:[
+     {n:'Providenciar atendimento médico imediatamente',o:'Registro médico necessário mesmo sem afastamento.'},
+     {n:'Comunicar liderança local imediatamente',o:'Nunca ocultar ocorrências.'},
+     {n:'Verificar necessidade de abrir grupo no WhatsApp',o:'Conforme protocolo interno (se houve lesão).'},
+     {n:'Verificar se Caterpillar deve ser comunicada',o:'Verificar SLA para ASA no contrato.'},
+     {n:'Abrir CIAT com o supervisor',o:'Supervisor conduz a investigação.'},
+     {n:'Identificar causas básicas',o:'Fator humano, material ou ambiental?'},
+     {n:'Elaborar plano de ação',o:'Com responsável e prazo.'},
+     {n:'Lançar no controle do indicador CIAT do mês',o:''},
+     {n:'Usar a ocorrência como tema de DDS',o:'Sensibilização da equipe.'},
+   ]}]},
+  {id:'incidente',icone:'💡',titulo:'Incidente / Quase-acidente',sub:'APSMA, ação imediata, comunicação',
+   grupos:[{label:'Procedimentos de incidente',steps:[
+     {n:'Comunicar liderança imediatamente',o:'Incidente é sinal de risco ativo.'},
+     {n:'Isolar ou controlar a condição de risco',o:'Eliminar o perigo antes de liberar o local.'},
+     {n:'Preencher e registrar o APSMA',o:'Conta para a meta mensal de alertas preventivos.'},
+     {n:'Identificar a causa raiz',o:'Condição insegura, ato inseguro ou falha de gestão?'},
+     {n:'Tomar ação corretiva imediata',o:'Mesmo que provisória — registrar.'},
+     {n:'Verificar riscos similares em outros setores',o:'Auditar pontos parecidos.'},
+     {n:'Lançar no controle do indicador APSMA do mês',o:''},
+   ]}]},
+  {id:'ate',icone:'🔒',titulo:'Autorização para Trabalho Especial (ATE)',sub:'Espaço confinado, altura, elétrico, quente',
+   grupos:[{label:'Emissão e controle da ATE',steps:[
+     {n:'Identificar se a tarefa enquadra-se como trabalho de risco',o:'Espaço confinado, altura, elétrico, quente — ATE obrigatória.'},
+     {n:'Executante elabora o formulário de ATE',o:'É responsabilidade do executante elaborar e aplicar.'},
+     {n:'Identificar os riscos de cada etapa da tarefa',o:'Analisar cada etapa separadamente.'},
+     {n:'Definir medidas de controle para cada risco',o:'EPIs, isolamentos, procedimentos, emergência.'},
+     {n:'Supervisor verifica e assina a liberação',o:'Liberação formal ANTES de iniciar. Sem assinatura = não autorizado.'},
+     {n:'Realizar briefing com executantes',o:'Registrar a presença de todos.'},
+     {n:'Monitorar a execução do trabalho',o:'Visitas ao local quando possível.'},
+     {n:'Arquivar a ATE após conclusão',o:'Supervisor arquiva — evidência do indicador ATE no PDS.'},
+   ]}]},
+  {id:'epi-fichas',icone:'🦺',titulo:'Controle das Fichas de Entrega de EPI',sub:'Auditoria conforme NR-06 e procedimentos internos',
+   grupos:[{label:'Auditoria das fichas de EPI',steps:[
+     {n:'Separar as fichas de entrega de EPI de todos os colaboradores ativos',o:'Organizar por setor ou ordem alfabética.'},
+     {n:'Verificar se todos os colaboradores possuem ficha',o:'Nenhum colaborador ativo sem ficha de EPI.'},
+     {n:'Conferir se cada EPI entregue possui CA (Certificado de Aprovação) válido',o:'CA vencido = entrega inválida legalmente.'},
+     {n:'Verificar se a data de validade do CA está registrada na ficha',o:'Data do CA ≠ data de fabricação do EPI.'},
+     {n:'Confirmar assinatura do colaborador em cada entrega',o:'Assinatura é prova legal. Sem assinatura = sem evidência.'},
+     {n:'Verificar se há registros de treinamento sobre uso correto do EPI',o:'NR-06 exige orientação no ato da entrega.'},
+     {n:'Identificar fichas com EPIs com CA vencendo nos próximos 30 dias',o:'Providenciar substituição antes do vencimento.'},
+     {n:'Verificar se há colaboradores com EPIs vencidos ainda em uso',o:'EPI com CA vencido não pode estar em uso.'},
+     {n:'Listar não conformidades encontradas com colaborador, EPI e CA',o:'Para apresentar na RMSMA e corrigir.'},
+     {n:'Organizar fichas auditadas em ordem para arquivo',o:'Disponível para Caterpillar a qualquer momento.'},
+   ]}]},
+  {id:'pds',icone:'📊',titulo:'PDS — Fechamento Mensal',sub:'9 ferramentas — consolidação e lançamento no Forms',
+   grupos:[
+     {label:'Consolidar as 9 ferramentas',steps:[
+       {n:'CCSMA — somar todas as caminhadas comportamentais realizadas no mês',o:'Cada abordagem registrada conta. Verificar quem entregou os formulários.'},
+       {n:'DDSMA — confirmar com liderança a frequência de DDS realizados',o:'Você apoia — coletar registros de assinaturas.'},
+       {n:'RMSMA — confirmar realização e localizar a ata assinada',o:'1 por mês — verificar se foi realizada e registrada.'},
+       {n:'IPSMA — somar as inspeções planejadas realizadas no mês',o:'Comparar com o plano anual.'},
+       {n:'APSMA — somar todos os alertas preventivos registrados',o:'Cada APSMA preenchido e entregue conta.'},
+       {n:'LPP — confirmar LPPs elaboradas e apresentadas',o:'Meta mensal definida no contrato.'},
+       {n:'ATE — somar as ATEs arquivadas e verificadas',o:'Cada ATE arquivada conta para o indicador.'},
+       {n:'DCS — confirmar realização com CIPA e coletar registros',o:'CIPA executa, você acompanha e coleta evidências.'},
+       {n:'CIAT — somar ocorrências investigadas no mês',o:'Acidentes + incidentes com CIAT aberta.'},
+     ]},
+     {label:'Preparar o lançamento no Forms corporativo',steps:[
+       {n:'Aguardar o link do Forms enviado pelo corporativo no dia 1',o:'Lançamento deve ser feito até o dia 10.'},
+       {n:'Preencher cada indicador com o valor real apurado',o:'Baseado na consolidação das 9 ferramentas acima.'},
+       {n:'Anexar evidências solicitadas pelo Forms',o:'Fotos, atas, listas de presença conforme exigido.'},
+       {n:'Revisar todos os campos antes de enviar',o:'Após envio não é possível corrigir facilmente.'},
+       {n:'Enviar o Forms e guardar o comprovante de envio',o:'Print da tela de confirmação.'},
+       {n:'Compartilhar o resultado com a liderança e coordenação',o:'Gestão à vista — quadro de resultados.'},
+     ]},
+   ]},
+  {id:'aud',icone:'📋',titulo:'Auditoria Documental Caterpillar',sub:'5 blocos — preparação para entrega no dia 1',
+   grupos:[
+     {label:'Bloco 1 — Documentação Legal',steps:[
+       {n:'Verificar se o PGR está elaborado, atualizado e assinado',o:'Substitui o PPRA. Deve contemplar todos os riscos atuais.'},
+       {n:'Confirmar que o PGR contempla todos os riscos do contrato atual',o:'Verificar mudanças de atividade ou setor.'},
+       {n:'Verificar LTCAT vigente e disponível',o:'Laudo Técnico de Condições Ambientais de Trabalho.'},
+       {n:'Confirmar PCMSO com cronograma de exames atualizado',o:'Programa de Controle Médico de Saúde Ocupacional.'},
+       {n:'Checar validade de todos os ASOs da equipe',o:'Admissionais, periódicos e retorno ao trabalho.'},
+       {n:'Identificar ASOs vencendo em 30 dias e agendar',o:''},
+     ]},
+     {label:'Bloco 2 — CIPA e EPI',steps:[
+       {n:'Confirmar CIPA constituída com ata de eleição registrada',o:'Dimensionamento pelo quadro I NR-5.'},
+       {n:'Verificar registros das reuniões mensais da CIPA',o:'Ata assinada por todos.'},
+       {n:'Confirmar que todos os EPIs têm CA válido',o:'CA vencido = não conformidade grave em auditoria.'},
+       {n:'Checar fichas de entrega assinadas por todos os colaboradores',o:''},
+       {n:'Verificar adequação do estoque de EPIs',o:'Sem falta de EPI crítico.'},
+     ]},
+     {label:'Bloco 3 — Treinamentos e LOTO',steps:[
+       {n:'Verificar treinamentos obrigatórios em dia para toda a equipe',o:'NR-10, NR-12, NR-35, NR-33 conforme função.'},
+       {n:'Identificar vencimentos em 30 dias e programar reciclagem',o:''},
+       {n:'Conferir arquivamento de registros de treinamentos',o:'Listas de presença, certificados.'},
+       {n:'Verificar implantação do procedimento de LOTO',o:'NR-10 — energias perigosas.'},
+       {n:'Confirmar que executantes com LOTO foram treinados',o:'Treinamento específico e documentado.'},
+     ]},
+     {label:'Bloco 4 — Acidentes e Fórum',steps:[
+       {n:'Confirmar que todas as ocorrências foram investigadas com CIAT',o:'Nenhuma ocorrência sem CIAT.'},
+       {n:'Verificar CATs emitidas para todos os acidentes com afastamento',o:'Obrigatória por lei.'},
+       {n:'Checar planos de ação — cumprimento dos prazos',o:'Ações vencidas são não conformidades em auditoria.'},
+       {n:'Atualizar estatísticas TFA/TGA',o:'Indicadores exigidos pela Caterpillar.'},
+       {n:'Atualizar painel / fórum de segurança',o:'Gestão à vista.'},
+     ]},
+     {label:'Bloco 5 — Campo, COACHs e Regras de Ouro',steps:[
+       {n:'Confirmar divulgação das Regras de Ouro da Caterpillar',o:'Fixadas em local visível e abordadas nos DDS.'},
+       {n:'Verificar registros de treinamento nas Regras de Ouro',o:'Ciência assinada por todos.'},
+       {n:'Confirmar realização e registro dos COACHs',o:'Observações comportamentais estruturadas.'},
+       {n:'Verificar evidências de presença no campo',o:'Formulários, fotos, registros de inspeção.'},
+       {n:'Checar pendências de inspeções planejadas',o:'Plano anual IPSMA.'},
+     ]},
+   ]},
+];
+
+function renderGuia(){
+  document.getElementById('guia-lista').innerHTML=GUIAS.map(g=>`
+    <div class="guia-card" id="gc-${g.id}">
+      <div class="guia-hdr" onclick="togGuia('${g.id}')">
+        <div class="guia-icone">${g.icone}</div>
+        <div class="guia-info"><div class="guia-tit">${g.titulo}</div><div class="guia-sub">${g.sub}</div></div>
+        <div class="guia-arrow">›</div>
+      </div>
+      <div class="guia-corpo">
+        ${g.grupos.map((grp,gi)=>`
+          <div class="guia-grupo-tit">${grp.label}</div>
+          ${grp.steps.map((s,si)=>{const k=`${g.id}_${gi}_${si}`;const ok=D.guiaChecks?.[k];return`<div class="guia-step">
+            <div class="guia-step-chk ${ok?'ok':''}" onclick="togGuiaChk('${k}',this)">${ok?'✓':''}</div>
+            <div class="guia-step-n">${si+1}</div>
+            <div><div class="guia-step-txt">${s.n}</div>${s.o?`<div class="guia-step-obs">💡 ${s.o}</div>`:''}</div>
+          </div>`;}).join('')}`).join('')}
+        <div class="guia-btns">
+          <button class="btn bM vd" onclick="imprimirGuia('${g.id}')">🖨️ Imprimir roteiro</button>
+          <button class="btn bM cz" onclick="resetGuia('${g.id}')">↺ Limpar checks</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function togGuia(id){document.getElementById(`gc-${id}`)?.classList.toggle('aberto');}
+function togGuiaChk(k,el){if(!D.guiaChecks)D.guiaChecks={};D.guiaChecks[k]=!D.guiaChecks[k];el.classList.toggle('ok',D.guiaChecks[k]);el.textContent=D.guiaChecks[k]?'✓':'';save();}
+function resetGuia(id){if(!confirm('Limpar checks deste roteiro?'))return;if(!D.guiaChecks)D.guiaChecks={};Object.keys(D.guiaChecks).filter(k=>k.startsWith(id+'_')).forEach(k=>delete D.guiaChecks[k]);save();renderGuia();toast('↺ Checks limpos.');}
+function imprimirGuia(id){
+  const g=GUIAS.find(x=>x.id===id);if(!g)return;
+  const agora=new Date();
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Roteiro — ${g.titulo}</title><style>
+    body{font-family:Arial,sans-serif;padding:22px;color:#1A1A1A;font-size:10pt}
+    h1{color:#1B6B3A;font-size:13pt;margin-bottom:2px}.sub{color:#555;font-size:9pt;margin-bottom:14px}
+    .gtit{font-size:9pt;font-weight:700;color:#1B6B3A;text-transform:uppercase;border-bottom:1px solid #1B6B3A;padding-bottom:2px;margin:12px 0 7px}
+    .step{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #eee;align-items:flex-start}
+    .step:last-child{border-bottom:none}
+    .chk{width:16px;height:16px;border:2px solid #555;border-radius:3px;flex-shrink:0;margin-top:1px}
+    .n{width:19px;height:19px;border-radius:50%;background:#E8F5EE;color:#1B6B3A;font-size:9pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .txt{font-size:10pt;line-height:1.4;flex:1}.obs{font-size:8pt;color:#777;margin-top:1px;font-style:italic}
+    .rod{margin-top:18px;padding-top:8px;border-top:1px solid #ccc;font-size:8pt;color:#888;text-align:center}
+    @media print{@page{margin:12mm}}
+  </style></head><body>
+  <h1>${g.icone} ${g.titulo}</h1>
+  <div class="sub">${g.sub} · André Chiarinelli — Técnico em Segurança do Trabalho · ${agora.toLocaleDateString('pt-BR')}</div>
+  ${g.grupos.map(grp=>`<div class="gtit">${grp.label}</div>${grp.steps.map((s,i)=>`<div class="step"><div class="chk"></div><div class="n">${i+1}</div><div><div class="txt">${s.n}</div>${s.o?`<div class="obs">💡 ${s.o}</div>`:''}</div></div>`).join('')}`).join('')}
+  <div class="rod">André Chiarinelli · Técnico em Segurança do Trabalho · ${agora.toLocaleDateString('pt-BR')}</div>
+  </body></html>`;
+  const j=window.open('','_blank');if(j){j.document.write(html);j.document.close();setTimeout(()=>j.print(),350);}
+}
+
+// ════════ TEMA / CONFIG ════════
+function aplicarTema(t){document.documentElement.setAttribute('data-tema',t);D.tema=t;document.getElementById('tema-claro').classList.toggle('on',t==='claro');document.getElementById('tema-escuro').classList.toggle('on',t==='escuro');}
+function setTema(t){aplicarTema(t);save();toast(t==='escuro'?'🌙 Tema escuro.':'☀️ Tema claro.');}
+function togAlarme(){D.alarmeAtivo=!D.alarmeAtivo;save();document.getElementById('tgal').classList.toggle('on',D.alarmeAtivo);if(D.alarmeAtivo&&'Notification' in window){Notification.requestPermission().then(p=>toast(p==='granted'?'🔔 Notificações ativas!':'⚠️ Permissão negada.'));}else toast('🔕 Desativadas.');}
+async function togTela(){D.telaAtiva=!D.telaAtiva;save();document.getElementById('tgtel').classList.toggle('on',D.telaAtiva);if(D.telaAtiva)await ativarWL();else{if(wl){await wl.release();wl=null;}document.getElementById('ltel').textContent='Manter tela ligada';toast('Desativado.');}}
+async function ativarWL(){if('wakeLock' in navigator){try{wl=await navigator.wakeLock.request('screen');document.getElementById('ltel').textContent='🔆 Tela sempre ativa (ON)';}catch(e){toast('⚠️ Wake lock indisponível.');}}}
+document.addEventListener('visibilitychange',async()=>{if(D.telaAtiva&&document.visibilityState==='visible'&&!wl)await ativarWL();});
+function expJSON(){const b=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`backup_sst_${new Date().toISOString().split('T')[0]}.json`;a.click();URL.revokeObjectURL(u);toast('📤 Exportado!');}
+function expOutlook(){expJSON();setTimeout(()=>{window.location.href=`mailto:?subject=${encodeURIComponent('Backup SST — '+new Date().toLocaleDateString('pt-BR'))}&body=${encodeURIComponent('Segue backup do app SST.\n\nAnexe o arquivo JSON e importe em Configurações > Importar backup.\n\nAndré Chiarinelli — SST')}`;},800);toast('📧 Arquivo baixado — anexe no Outlook!');}
+function impJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const p=JSON.parse(ev.target.result);if(p.tarefas){D={...D,...p};save();init();toast('📥 Importado!');}else toast('❌ Arquivo inválido.');}catch{toast('❌ Erro.');}};r.readAsText(f);e.target.value='';}
+function limpar(){if(!confirm('Limpar dados do mês? Faça backup antes!\nConfigurações mantidas.'))return;D.tarefas=[];D.energia=[];D.fotoLembretes=[];D.pqEventos={};D.guiaChecks={};D.semanasPopuladas=[];save();init();toast('🗑 Dados limpos.');}
+
+init();
+</script>
+</body>
+</html>
